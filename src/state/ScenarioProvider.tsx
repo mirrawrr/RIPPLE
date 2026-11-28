@@ -15,6 +15,8 @@ export interface ScenarioContextValue {
   setDuration: (raw: string) => void;
   setScope: (raw: string) => void;
   reset: () => void;
+  /** Replace the scenario with an already-validated one (URL sync only). Invalid input is ignored. */
+  hydrate: (scenario: ActiveScenario) => void;
 }
 
 const ScenarioContext = createContext<ScenarioContextValue | null>(null);
@@ -33,6 +35,7 @@ export function ScenarioProvider({
   const setDuration = useCallback((raw: string) => dispatch(scenarioActions.setDuration(raw)), []);
   const setScope = useCallback((raw: string) => dispatch(scenarioActions.setScope(raw)), []);
   const reset = useCallback(() => dispatch(scenarioActions.reset()), []);
+  const hydrate = useCallback((s: ActiveScenario) => dispatch(scenarioActions.hydrate(s)), []);
 
   const value = useMemo<ScenarioContextValue>(
     () => ({
@@ -43,8 +46,9 @@ export function ScenarioProvider({
       setDuration,
       setScope,
       reset,
+      hydrate,
     }),
-    [state, setMagnitude, setDuration, setScope, reset],
+    [state, setMagnitude, setDuration, setScope, reset, hydrate],
   );
 
   return <ScenarioContext.Provider value={value}>{children}</ScenarioContext.Provider>;

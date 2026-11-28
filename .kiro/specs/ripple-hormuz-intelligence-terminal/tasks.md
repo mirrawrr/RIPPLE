@@ -320,7 +320,7 @@ Rules that apply to every task:
     - **Validates: Requirements 1.3, 5.7, 6.5**
     - Prerequisites: 5.1.
 
-  - [ ] 5.3 Implement the URL sync hook
+  - [x] 5.3 Implement the URL sync hook
     - Two-way bridge between the reducer and `useSearchParams`: decode and normalise on mount, write only when the normalised string differs, always with `replace: true` for scenario edits, `push` for View changes, ignore its own writes, re-parse on external location changes, and queue correction notices.
     - Prerequisites: 5.1, 4.3.
     - _Requirements: 1.4, 1.5, 6.10_

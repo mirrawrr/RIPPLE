@@ -248,7 +248,8 @@ describe('view switching never mutates scenario fields (Req 1.3)', () => {
   });
 
   it('all actions the reducer knows are scenario actions only', () => {
-    expect(Object.keys(scenarioActions).sort()).toEqual(['reset', 'setDuration', 'setMagnitude', 'setScope']);
+    // Task 5.3 adds the single approved `hydrate` action (URL sync only).
+    expect(Object.keys(scenarioActions).sort()).toEqual(['hydrate', 'reset', 'setDuration', 'setMagnitude', 'setScope']);
   });
 
   it('two different views under one provider read identical scenario values', () => {
@@ -273,5 +274,56 @@ describe('separation from demo mode', () => {
     for (const a of [A.setMagnitude('1'), A.setDuration('1'), A.setScope('oil'), A.reset()]) {
       expect(JSON.stringify(a).toLowerCase()).not.toContain('mode');
     }
+  });
+});
+
+// ---- Task 5.3: hydrate action (URL sync) ----
+describe('hydrate', () => {
+  const dirty = run(createInitialScenarioState(), A.setMagnitude('60'), A.setDuration('x'), A.setScope('gas'));
+
+  it('replaces the scenario and clears drafts and errors', () => {
+    const s = scenarioReducer(dirty, A.hydrate({ magnitudePercent: 10, durationDays: 90, commodityScope: 'oil' }));
+    expect(s.scenario).toEqual({ magnitudePercent: 10, durationDays: 90, commodityScope: 'oil' });
+    expect(s.drafts).toEqual({});
+    expect(s.errors).toEqual({});
+    expect(Object.keys(s).sort()).toEqual(['drafts', 'errors', 'scenario']);
+    expect(s.scenario).not.toHaveProperty('mode');
+  });
+
+  it('strips extra fields such as mode from the payload', () => {
+    const payload = { magnitudePercent: 10, durationDays: 90, commodityScope: 'oil', mode: 'demo' };
+    const s = scenarioReducer(createInitialScenarioState(), A.hydrate(payload as never));
+    expect(s.scenario).not.toHaveProperty('mode');
+  });
+
+  it.each([
+    [{ magnitudePercent: 101, durationDays: 7, commodityScope: 'both' }],
+    [{ magnitudePercent: 25, durationDays: 0, commodityScope: 'both' }],
+    [{ magnitudePercent: 25, durationDays: 7, commodityScope: 'gas' }],
+    [{ magnitudePercent: 2.5, durationDays: 7, commodityScope: 'both' }],
+    [{ magnitudePercent: 25, durationDays: 7.5, commodityScope: 'both' }],
+    [{ magnitudePercent: '25', durationDays: 7, commodityScope: 'both' }],
+  ])('invalid payload %j returns the identical state', (payload) => {
+    expect(scenarioReducer(dirty, A.hydrate(payload as never))).toBe(dirty);
+  });
+
+  it('returns the identical state when values match and drafts/errors are empty', () => {
+    const base = run(createInitialScenarioState(), A.setScope('lng'));
+    const clean = { ...base, drafts: {}, errors: {} };
+    expect(scenarioReducer(clean, A.hydrate({ ...clean.scenario }))).toBe(clean);
+  });
+
+  it('matching values still clear stale drafts/errors', () => {
+    const s = scenarioReducer(dirty, A.hydrate({ ...dirty.scenario }));
+    expect(s).not.toBe(dirty);
+    expect(s.drafts).toEqual({});
+    expect(s.errors).toEqual({});
+  });
+
+  it('does not mutate a frozen prior state', () => {
+    const frozen = deepFreeze(structuredClone(dirty));
+    const snapshot = structuredClone(dirty);
+    scenarioReducer(frozen, A.hydrate({ magnitudePercent: 1, durationDays: 1, commodityScope: 'oil' }));
+    expect(frozen).toEqual(snapshot);
   });
 });

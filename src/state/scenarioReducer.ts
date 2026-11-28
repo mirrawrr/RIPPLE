@@ -7,6 +7,7 @@ import {
   CONTROL_LABELS,
   DURATION_RANGE,
   MAGNITUDE_RANGE,
+  COMMODITY_SCOPES,
   SCENARIO_DEFAULTS,
 } from '../config/constants';
 import { validateCommodityScope, validateIntegerInRange } from '../domain/validation';
@@ -28,9 +29,12 @@ export type ScenarioAction =
   | { type: 'setMagnitude'; raw: string }
   | { type: 'setDuration'; raw: string }
   | { type: 'setScope'; raw: string }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  /** Already-validated scenario from the URL sync hook (task 5.3). Re-validated defensively. */
+  | { type: 'hydrate'; scenario: ActiveScenario };
 
 export const scenarioActions = {
+  hydrate: (scenario: ActiveScenario): ScenarioAction => ({ type: 'hydrate', scenario }),
   setMagnitude: (raw: string): ScenarioAction => ({ type: 'setMagnitude', raw }),
   setDuration: (raw: string): ScenarioAction => ({ type: 'setDuration', raw }),
   setScope: (raw: string): ScenarioAction => ({ type: 'setScope', raw }),
@@ -112,7 +116,47 @@ export function scenarioReducer(state: ScenarioState, action: ScenarioAction): S
       }
       return createInitialScenarioState(SCENARIO_DEFAULTS);
     }
+    case 'hydrate': {
+      const p = action.scenario;
+      if (!isValidScenario(p)) return state;
+      const s = state.scenario;
+      const same =
+        s.magnitudePercent === p.magnitudePercent &&
+        s.durationDays === p.durationDays &&
+        s.commodityScope === p.commodityScope;
+      if (same && Object.keys(state.errors).length === 0 && Object.keys(state.drafts).length === 0) {
+        return state;
+      }
+      return {
+        scenario: same
+          ? s
+          : {
+              magnitudePercent: p.magnitudePercent,
+              durationDays: p.durationDays,
+              commodityScope: p.commodityScope,
+            },
+        drafts: {},
+        errors: {},
+      };
+    }
     default:
       return state;
   }
+}
+
+function isValidScenario(p: unknown): p is ActiveScenario {
+  if (typeof p !== 'object' || p === null) return false;
+  const { magnitudePercent: m, durationDays: d, commodityScope: c } = p as Record<string, unknown>;
+  return (
+    typeof m === 'number' &&
+    Number.isInteger(m) &&
+    m >= MAGNITUDE_RANGE.min &&
+    m <= MAGNITUDE_RANGE.max &&
+    typeof d === 'number' &&
+    Number.isInteger(d) &&
+    d >= DURATION_RANGE.min &&
+    d <= DURATION_RANGE.max &&
+    typeof c === 'string' &&
+    (COMMODITY_SCOPES as readonly string[]).includes(c)
+  );
 }
