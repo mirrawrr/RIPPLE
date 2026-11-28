@@ -315,7 +315,7 @@ Rules that apply to every task:
     - _Requirements: 1.3, 5.5, 5.7_
     - _Design: ScenarioProvider, Architecture (shared state)_
 
-  - [ ] 5.2 Write reducer unit tests
+  - [x] 5.2 Write reducer unit tests
     - Cover reset defaults, error clearing, rejected input retaining the last valid value, and that view switching never mutates scenario fields.
     - **Validates: Requirements 1.3, 5.7, 6.5**
     - Prerequisites: 5.1.

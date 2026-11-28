@@ -292,6 +292,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1795877342581
       }
+    ],
+    "5.2 Write reducer unit tests": [
+      {
+        "executionId": "af435cf9-ef13-4914-9ab2-4e595a21be11",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795883123410
+      },
+      {
+        "executionId": "af435cf9-ef13-4914-9ab2-4e595a21be11",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795883717980
+      }
     ]
   }
 }
