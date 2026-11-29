@@ -353,7 +353,7 @@ Rules that apply to every task:
     - _Requirements: 1.2, 1.4, 1.7, 16.2, 16.3_
     - _Design: Static Deployment and Routing_
 
-  - [ ] 5.8 Implement `ModeProvider` and the pure mode reducer with unit tests
+  - [x] 5.8 Implement `ModeProvider` and the pure mode reducer with unit tests
     - In `src/state/`, implement `AppMode` state (default `'historical'`) with one action, `setMode`. Scenario actions, `reset` and View changes never change it. The reducer is pure. Mounting and URL sync are done in 5.9.
     - Write reducer unit tests: default is `historical`; `setMode` changes only the mode; for any sequence of `setMagnitude`, `setDuration`, `setScope`, `reset` and View changes the mode is unchanged; a mode change leaves every Active_Scenario value unchanged.
     - **Validates: Requirements 22.1, 22.3**
