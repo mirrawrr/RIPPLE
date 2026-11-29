@@ -8,7 +8,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTROL_LABELS, SCENARIO_DEFAULTS } from '../config/constants';
+import type { AppMode } from '../config/constants';
 import type { ActiveScenario } from '../engine/types';
+import { createInitialModeState, modeActions, modeReducer, type ModeState } from './modeReducer';
 import {
   createInitialScenarioState,
   scenarioReducer,
@@ -39,12 +41,13 @@ class Harness {
   entries: Entry[];
   index = 0;
   scenarioState: ScenarioState = createInitialScenarioState(D);
+  modeState: ModeState = createInitialModeState();
   sync: SyncState = INITIAL_SYNC_STATE;
   corrections: string[] = [];
   replaces = 0;
   pushes = 0;
   steps = 0;
-  private lastDeps: { search: string; scenario: ActiveScenario; pathname: string } | null = null;
+  private lastDeps: { search: string; scenario: ActiveScenario; mode: AppMode; pathname: string } | null = null;
 
   constructor(url: string) {
     const u = new URL(url, 'http://x');
@@ -58,12 +61,20 @@ class Harness {
   get scenario(): ActiveScenario {
     return this.scenarioState.scenario;
   }
+  get mode(): AppMode {
+    return this.modeState.mode;
+  }
   get params(): URLSearchParams {
     return new URLSearchParams(this.loc.search);
   }
 
   dispatch(a: ScenarioAction): void {
     this.scenarioState = scenarioReducer(this.scenarioState, a);
+    this.settle();
+  }
+  /** Mode_Toggle / banner return control: reducer change, written by the sync with replace. */
+  setMode(mode: AppMode): void {
+    this.modeState = modeReducer(this.modeState, modeActions.setMode(mode));
     this.settle();
   }
   /** Link click / manual navigation to a new entry. */
@@ -86,16 +97,18 @@ class Harness {
   /** Re-run the effect until its dependencies stop changing; fail on loops. */
   settle(): void {
     for (let i = 0; i < STEP_CAP; i++) {
-      const deps = { search: this.loc.search, scenario: this.scenario, pathname: this.loc.pathname };
+      const deps = { search: this.loc.search, scenario: this.scenario, mode: this.mode, pathname: this.loc.pathname };
       const l = this.lastDeps;
-      if (l && l.search === deps.search && l.scenario === deps.scenario && l.pathname === deps.pathname) return;
+      if (l && l.search === deps.search && l.scenario === deps.scenario && l.mode === deps.mode && l.pathname === deps.pathname) return;
       this.lastDeps = deps;
       this.steps++;
-      const step = syncStep(this.sync, { search: deps.search, scenario: deps.scenario }, D);
+      const step = syncStep(this.sync, { search: deps.search, scenario: deps.scenario, mode: deps.mode }, D);
       this.sync = step.state;
       for (const action of step.actions) {
         if (action.type === 'hydrate') {
           this.scenarioState = scenarioReducer(this.scenarioState, act.hydrate(action.scenario));
+        } else if (action.type === 'setMode') {
+          this.modeState = modeReducer(this.modeState, modeActions.setMode(action.mode));
         } else if (action.type === 'corrections') {
           this.corrections.push(...action.items);
         } else {
@@ -113,7 +126,7 @@ const sc = (m: number, d: number, c: ActiveScenario['commodityScope']): ActiveSc
   durationDays: d,
   commodityScope: c,
 });
-const canon = (s: ActiveScenario, extra = ''): string => `?${buildSyncedSearch(extra, s)}`;
+const canon = (s: ActiveScenario, extra = '', mode: AppMode = 'historical'): string => `?${buildSyncedSearch(extra, s, mode)}`;
 const MAG = `m (${CONTROL_LABELS.magnitudePercent}) reset to 25`;
 const DUR = `d (${CONTROL_LABELS.durationDays}) reset to 7`;
 
@@ -337,8 +350,8 @@ describe('no write loops', () => {
 
   it('syncStep alone produces no actions when called again with unchanged inputs', () => {
     const s = sc(40, 7, 'oil');
-    const first = syncStep(INITIAL_SYNC_STATE, { search: canon(s), scenario: s }, D);
-    const second = syncStep(first.state, { search: canon(s), scenario: s }, D);
+    const first = syncStep(INITIAL_SYNC_STATE, { search: canon(s), scenario: s, mode: 'historical' }, D);
+    const second = syncStep(first.state, { search: canon(s), scenario: s, mode: 'historical' }, D);
     expect(second.actions).toEqual([]);
   });
 
@@ -388,25 +401,154 @@ describe("literal '+' (Req 6.2/6.10)", () => {
   });
 });
 
-describe('mode is preserved verbatim and never becomes demo (Req 1.4)', () => {
-  it.each(['mode=historical', 'mode=demo', 'mode=garbage', 'mode=a&mode=b'])('%s', (mode) => {
-    const h = new Harness(`/?m=40&${mode}`);
-    const modeOf = () => h.loc.search.split('&').filter((p) => p.startsWith('mode=')).join('&');
-    expect(modeOf()).toBe(mode);
-    h.dispatch(act.setMagnitude('55'));
-    expect(modeOf()).toBe(mode);
-    h.push(`/?m=bad&${mode}`); // malformed + mode
-    expect(modeOf()).toBe(mode);
-    h.back();
-    h.forward();
-    expect(modeOf()).toBe(mode);
-    expect(h.corrections.some((c) => c.startsWith('mode'))).toBe(false);
+// Task 5.9 (replaces "mode is preserved verbatim"): mode is decoded, corrected and written (Req 22.13).
+const MODE_CORR = 'mode reset to historical';
+const modeEntries = (h: Harness) => h.loc.search.split('&').filter((p) => p.replace(/^\?/, '').startsWith('mode'));
+
+describe('mode hydration from the URL (Req 22.1, 22.13)', () => {
+  it.each([
+    ['/?m=40', 'historical', []],
+    ['/?m=40&mode=historical', 'historical', []], // 'mode=historical' is removed (canonical omits it)
+    ['/?m=40&mode=demo', 'demo', []], // reordered into canonical form, so one replace
+    ['/?m=40&mode=Demo', 'historical', [MODE_CORR]],
+    ['/?m=40&mode=a&mode=b', 'historical', [MODE_CORR]],
+    ['/?m=40&mode=demo&mode=demo', 'historical', [MODE_CORR]],
+    ['/?m=40&mode=', 'historical', [MODE_CORR]],
+  ] as const)('%s -> %s', (url, mode, corrections) => {
+    const h = new Harness(url);
+    expect(h.mode).toBe(mode);
+    expect(h.corrections).toEqual(corrections);
+    expect(h.scenario.magnitudePercent).toBe(40);
+    expect(h.entries).toHaveLength(1);
+    expect(modeEntries(h)).toEqual(mode === 'demo' ? ['mode=demo'] : []);
   });
 
-  it('absent mode is not added (never becomes demo)', () => {
-    const h = new Harness('/?m=bad');
-    h.dispatch(act.setMagnitude('40'));
+  it('a canonical demo URL needs no write; a canonical historical URL has no mode', () => {
+    const url = canon(sc(40, 7, 'both'), '', 'demo');
+    const h = new Harness(`/${url}`);
+    expect(h.mode).toBe('demo');
+    expect(h.replaces).toBe(0);
+    expect(h.loc.search).toBe(url);
+  });
+
+  it('invalid mode keeps every valid parameter and unrelated params (22.13d)', () => {
+    const h = new Harness('/?c=oil&mode=bogus&x=1&d=12&m=40');
+    expect(h.scenario).toEqual(sc(40, 12, 'oil'));
+    expect(h.loc.search).toBe(canon(sc(40, 12, 'oil'), 'x=1'));
+    expect(h.corrections).toEqual([MODE_CORR]);
+  });
+
+  it('invalid mode plus an invalid scenario value: one correction each, no duplicates', () => {
+    const h = new Harness('/?m=abc&mode=x');
+    expect(h.corrections).toEqual([MAG, MODE_CORR]);
+    expect(h.replaces).toBe(1);
+  });
+});
+
+describe('mode changes (Req 22.3)', () => {
+  it('toggle into demo and back is one replace each, never a new entry; scenario unchanged', () => {
+    const h = new Harness(`/${canon(sc(40, 10, 'oil'))}`);
+    const r = h.replaces;
+    h.setMode('demo');
+    expect(h.replaces).toBe(r + 1);
+    expect(h.loc.search).toBe(canon(sc(40, 10, 'oil'), '', 'demo'));
+    expect(h.params.get('mode')).toBe('demo');
+    h.setMode('historical');
+    expect(h.replaces).toBe(r + 2);
     expect(h.params.has('mode')).toBe(false);
+    expect(h.entries).toHaveLength(1);
+    expect(h.pushes).toBe(0);
+    expect(h.scenario).toEqual(sc(40, 10, 'oil'));
+    expect(h.corrections).toEqual([]);
+  });
+
+  it('setting the mode already active writes nothing', () => {
+    const h = new Harness('/');
+    const r = h.replaces;
+    h.setMode('historical');
+    expect(h.replaces).toBe(r);
+  });
+
+  it('scenario edits and reset keep the mode (Req 22.3)', () => {
+    const h = new Harness('/?mode=demo');
+    h.dispatch(act.setMagnitude('55'));
+    expect(h.mode).toBe('demo');
+    expect(h.params.get('mode')).toBe('demo');
+    h.dispatch(act.reset());
+    expect(h.mode).toBe('demo');
+    expect(h.loc.search).toBe(canon(D, '', 'demo'));
+  });
+
+  it('unrelated params, pathname and hash survive a mode change', () => {
+    const h = new Harness('/scenario-lab?x=1&m=30#frag');
+    h.setMode('demo');
+    expect(h.loc.pathname).toBe('/scenario-lab');
+    expect(h.loc.hash).toBe('#frag');
+    expect(h.loc.search).toBe(canon(sc(30, 7, 'both'), 'x=1', 'demo'));
+  });
+
+  it('back/forward restores mode and scenario together', () => {
+    const h = new Harness('/');
+    h.dispatch(act.setMagnitude('50'));
+    h.setMode('demo'); // entry 0: m=50 demo
+    h.push(`/other${canon(sc(60, 7, 'both'), '', 'demo')}`); // entry 1: m=60 demo
+    h.push(`/third${canon(sc(70, 7, 'both'))}`); // entry 2: m=70 historical (manual edit)
+    expect([h.mode, h.scenario.magnitudePercent]).toEqual(['historical', 70]);
+    const r = h.replaces;
+    h.back();
+    expect([h.mode, h.scenario.magnitudePercent]).toEqual(['demo', 60]);
+    h.back();
+    expect([h.mode, h.scenario.magnitudePercent]).toEqual(['demo', 50]);
+    h.forward();
+    h.forward();
+    expect([h.mode, h.scenario.magnitudePercent]).toEqual(['historical', 70]);
+    expect(h.replaces).toBe(r);
+    expect(h.entries).toHaveLength(3);
+    expect(h.corrections).toEqual([]);
+  });
+
+  it('a manual edit to an invalid mode is corrected once with one notice', () => {
+    const h = new Harness('/?mode=demo');
+    h.push('/?m=40&mode=oops');
+    expect(h.mode).toBe('historical');
+    expect(h.corrections).toEqual([MODE_CORR]);
+    expect(h.loc.search).toBe(canon(sc(40, 7, 'both')));
+  });
+
+  it('stays bounded across mixed mode and scenario changes (no loop)', () => {
+    const h = new Harness('/?mode=x&m=bad');
+    h.setMode('demo');
+    h.dispatch(act.setScope('lng'));
+    h.push('/?mode=demo&mode=demo');
+    h.back();
+    h.forward();
+    h.setMode('historical');
+    expect(h.steps).toBeLessThan(40);
+  });
+});
+
+describe('storage and DOM-free (Req 22.13c)', () => {
+  it('syncStep and the harness never touch localStorage, sessionStorage or cookies', () => {
+    const touched: string[] = [];
+    const g = globalThis as unknown as Record<string, unknown>;
+    const saved = { l: g.localStorage, s: g.sessionStorage, d: g.document };
+    const trap = (name: string) =>
+      new Proxy({}, { get: (_t, p) => (touched.push(`${name}.${String(p)}`), undefined), set: (_t, p) => (touched.push(`${name}.${String(p)}=`), true) });
+    Object.defineProperty(g, 'localStorage', { value: trap('localStorage'), configurable: true, writable: true });
+    Object.defineProperty(g, 'sessionStorage', { value: trap('sessionStorage'), configurable: true, writable: true });
+    Object.defineProperty(g, 'document', { value: trap('document'), configurable: true, writable: true });
+    try {
+      const h = new Harness('/?mode=demo&m=bad');
+      h.setMode('historical');
+      h.dispatch(act.setMagnitude('44'));
+      h.push('/?mode=zzz');
+      h.back();
+    } finally {
+      Object.defineProperty(g, 'localStorage', { value: saved.l, configurable: true, writable: true });
+      Object.defineProperty(g, 'sessionStorage', { value: saved.s, configurable: true, writable: true });
+      Object.defineProperty(g, 'document', { value: saved.d, configurable: true, writable: true });
+    }
+    expect(touched).toEqual([]);
   });
 });
 

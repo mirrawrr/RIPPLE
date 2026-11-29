@@ -361,7 +361,7 @@ Rules that apply to every task:
     - _Requirements: 22.1, 22.3, 18.9_
     - _Design: Illustrative Demo Mode (structure), Component responsibilities (`ModeProvider`)_
 
-  - [ ] 5.9 Implement mode URL sync, `ModeToggle` and `ModeBanner`
+  - [x] 5.9 Implement mode URL sync, `ModeToggle` and `ModeBanner`
     - Mount `ModeProvider` and `DemoDatasetProvider` in the app above the router outlet, and make the URL sync hook carry `AppState` through the 4.20 codec: `mode` is read on load and on location changes, corrected with a notice and live-region announcement when invalid, written with `replace` (no history entry on a mode change), and carried in every `NavLink` and call-to-action from state. Add no browser storage.
     - Build `ModeToggle` (header `<button>`, visible text is its accessible name, labels per Requirement 22.4) and announce the matching Mode_Announcement through the existing live region. Build `ModeBanner` (inside `<header>`, `role="region"` with an `aria-label`, sticky, non-dismissible, dashed 2 px border, Demo_Banner_Text, and a "Return to Historical mode" button that sets Historical mode and moves focus to `ModeToggle`). The header shows the Demo_Reference_Statement in demo mode (through the shared `ReferenceStatement` component from 7.7).
     - Write unit tests: toggle name and keyboard operation, banner present on all four Views only in demo mode and absent in Historical mode, banner return control and focus, no history entry per mode change, Historical session makes zero requests to `/data/demo/`, and demo-load failure keeps demo mode with the named-file error.

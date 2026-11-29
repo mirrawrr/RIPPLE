@@ -1,17 +1,20 @@
 /**
- * Pure helpers for the scenario state/URL bridge (task 5.3; Req 1.4, 1.5, 6.10; design:
- * "Scenario query parameters and state/URL synchronisation"). No DOM, React or router code.
+ * Pure helpers for the AppState/URL bridge (tasks 5.3 and 5.9; Req 1.4, 1.5, 6.10, 22.3, 22.13;
+ * design: "Scenario query parameters and state/URL synchronisation"). No DOM, React or router code.
  *
  * Search strings returned by this module never carry a leading '?'.
- * The `mode` parameter is never interpreted here: it is preserved verbatim.
+ * AppState = scenario + App_Mode, carried through the 4.20 codec. `mode=demo` is written only in
+ * demo mode. Every existing `mode` entry (invalid or repeated included) is replaced by the
+ * canonical one, so an invalid value is never preserved.
  */
-import { CONTROL_LABELS } from '../config/constants';
+import { CONTROL_LABELS, DEFAULT_APP_MODE, type AppMode } from '../config/constants';
 import {
   URL_PARAM_DURATION,
   URL_PARAM_MAGNITUDE,
+  URL_PARAM_MODE,
   URL_PARAM_SCOPE,
-  decodeScenarioFromSearchParams,
-  encodeScenarioToSearchParams,
+  decodeAppStateFromSearchParams,
+  encodeAppStateToSearchParams,
 } from '../domain/urlCodec';
 import type { ActiveScenario } from '../engine/types';
 
@@ -60,16 +63,16 @@ function correctionText(param: string, label: string, def: number | string): str
   return `${param} (${label}) reset to ${def}`;
 }
 
-const PARAM_ORDER: readonly string[] = [URL_PARAM_MAGNITUDE, URL_PARAM_DURATION, URL_PARAM_SCOPE];
+const PARAM_ORDER: readonly string[] = [URL_PARAM_MAGNITUDE, URL_PARAM_DURATION, URL_PARAM_SCOPE, URL_PARAM_MODE];
 const paramOf = (c: string): string => c.split(' ', 1)[0];
 
-export function decodeUrlScenario(
+/** Adds the literal-'+' corrections for m/d that the codec cannot see. Mutates its arguments. */
+function applyLiteralPlus(
   rawSearch: string,
+  scenario: ActiveScenario,
+  corrections: string[],
   defaults: ActiveScenario,
-): { scenario: ActiveScenario; corrections: string[] } {
-  const decoded = decodeScenarioFromSearchParams(new URLSearchParams(rawSearch), defaults);
-  const scenario = { ...decoded.scenario };
-  const corrections = [...decoded.corrections];
+): void {
   let added = false;
   for (const field of findLiteralPlusFields(rawSearch)) {
     if (corrections.some((c) => paramOf(c) === field)) continue; // already corrected by the codec
@@ -83,32 +86,88 @@ export function decodeUrlScenario(
     added = true;
   }
   if (added) corrections.sort((a, b) => PARAM_ORDER.indexOf(paramOf(a)) - PARAM_ORDER.indexOf(paramOf(b)));
-  return { scenario, corrections };
 }
 
 /**
- * Canonical m, d, c first, then every other existing parameter verbatim and in original order.
- * Existing m/d/c entries (including duplicates) are removed. Idempotent.
+ * Decodes scenario AND mode from a raw search through the 4.20 AppState codec, then applies the
+ * literal-'+' handling for m/d. Invalid or repeated `mode` gives historical with exactly one
+ * `mode reset to historical` correction.
  */
-export function buildSyncedSearch(currentRawSearch: string, scenario: ActiveScenario): string {
-  const canonical = encodeScenarioToSearchParams(scenario).toString();
+export function decodeUrlState(
+  rawSearch: string,
+  defaults: ActiveScenario,
+): { scenario: ActiveScenario; mode: AppMode; corrections: string[] } {
+  const decoded = decodeAppStateFromSearchParams(new URLSearchParams(rawSearch), {
+    scenario: defaults,
+    mode: DEFAULT_APP_MODE,
+  });
+  const scenario = { ...decoded.state.scenario };
+  const corrections = [...decoded.corrections];
+  applyLiteralPlus(rawSearch, scenario, corrections, defaults);
+  return { scenario, mode: decoded.state.mode, corrections };
+}
+
+/** Scenario-only view of `decodeUrlState` (corrections about `mode` are not included). */
+export function decodeUrlScenario(
+  rawSearch: string,
+  defaults: ActiveScenario,
+): { scenario: ActiveScenario; corrections: string[] } {
+  const { scenario, corrections } = decodeUrlState(rawSearch, defaults);
+  return { scenario, corrections: corrections.filter((c) => paramOf(c) !== URL_PARAM_MODE) };
+}
+
+/**
+ * Canonical m, d, c, then `mode=demo` (demo mode only), then every other existing parameter
+ * verbatim and in original order. Existing m/d/c/mode entries (including duplicates and invalid
+ * values) are removed. Idempotent.
+ */
+export function buildSyncedSearch(
+  currentRawSearch: string,
+  scenario: ActiveScenario,
+  mode: AppMode = DEFAULT_APP_MODE,
+): string {
+  const canonical = encodeAppStateToSearchParams({ scenario, mode }).toString();
   const others = rawPairs(currentRawSearch)
-    .filter(([, key]) => key !== URL_PARAM_MAGNITUDE && key !== URL_PARAM_DURATION && key !== URL_PARAM_SCOPE)
+    .filter(
+      ([, key]) =>
+        key !== URL_PARAM_MAGNITUDE &&
+        key !== URL_PARAM_DURATION &&
+        key !== URL_PARAM_SCOPE &&
+        key !== URL_PARAM_MODE,
+    )
     .map(([seg]) => seg);
   return [canonical, ...others].join('&');
 }
 
-export function needsWrite(currentRawSearch: string, scenario: ActiveScenario): boolean {
-  return stripQuestionMark(currentRawSearch) !== buildSyncedSearch(currentRawSearch, scenario);
+export function needsWrite(
+  currentRawSearch: string,
+  scenario: ActiveScenario,
+  mode: AppMode = DEFAULT_APP_MODE,
+): boolean {
+  return stripQuestionMark(currentRawSearch) !== buildSyncedSearch(currentRawSearch, scenario, mode);
 }
 
-/** Search string for View navigation links (push is the NavigationBar's job; Req 1.3). */
+/**
+ * Search string for View links and call-to-actions (push is the caller's job; Req 1.3, 22.13).
+ * Built from STATE (scenario and mode), never from a verbatim `m`/`d`/`c`/`mode` in the URL.
+ */
 export const searchForNavigation = buildSyncedSearch;
+
+/** Router target (`{ pathname, search, hash }`) for a link carrying the state. */
+export function navigationTarget(
+  pathname: string,
+  currentRawSearch: string,
+  scenario: ActiveScenario,
+  mode: AppMode,
+): { pathname: string; search: string; hash: string } {
+  const search = searchForNavigation(currentRawSearch, scenario, mode);
+  return { pathname, search: search === '' ? '' : `?${search}`, hash: '' };
+}
 
 /** Memory of the sync decision logic between effect runs (kept in a ref by the hook). */
 export interface SyncState {
   /** What the previous step saw; null before mount. */
-  seen: { search: string; scenario: ActiveScenario } | null;
+  seen: { search: string; scenario: ActiveScenario; mode: AppMode } | null;
   /** Searches written (replace) and not yet seen coming back as a location change. */
   ownWrites: string[];
 }
@@ -117,21 +176,22 @@ export const INITIAL_SYNC_STATE: SyncState = { seen: null, ownWrites: [] };
 
 export type SyncAction =
   | { type: 'hydrate'; scenario: ActiveScenario }
+  | { type: 'setMode'; mode: AppMode }
   | { type: 'corrections'; items: string[] }
   /** Rewrite the current history entry with this search (no leading '?'). */
   | { type: 'replace'; search: string };
 
 /**
  * Pure decision step of the hook's effect. `input.search` is the location search (may start with
- * '?'), `input.scenario` the current reducer scenario. Returns the next memory and the actions
- * to apply, in order. Behaviour is the former inline logic of `useScenarioUrlSync`.
+ * '?'), `input.scenario` and `input.mode` the current reducer values. Returns the next memory and
+ * the actions to apply, in order.
  */
 export function syncStep(
   state: SyncState,
-  input: { search: string; scenario: ActiveScenario },
+  input: { search: string; scenario: ActiveScenario; mode: AppMode },
   defaults: ActiveScenario,
 ): { state: SyncState; actions: SyncAction[] } {
-  const { search, scenario } = input;
+  const { search, scenario, mode } = input;
   const actions: SyncAction[] = [];
   let ownWrites = [...state.ownWrites];
 
@@ -142,14 +202,17 @@ export function syncStep(
   };
 
   const adoptUrl = () => {
-    const decoded = decodeUrlScenario(search, defaults);
+    const decoded = decodeUrlState(search, defaults);
     actions.push({ type: 'hydrate', scenario: decoded.scenario });
+    actions.push({ type: 'setMode', mode: decoded.mode });
     if (decoded.corrections.length > 0) actions.push({ type: 'corrections', items: decoded.corrections });
-    if (needsWrite(search, decoded.scenario)) write(buildSyncedSearch(search, decoded.scenario));
+    if (needsWrite(search, decoded.scenario, decoded.mode)) {
+      write(buildSyncedSearch(search, decoded.scenario, decoded.mode));
+    }
   };
 
   const prev = state.seen;
-  const seen = { search, scenario };
+  const seen = { search, scenario, mode };
 
   if (prev === null) {
     adoptUrl(); // mount: URL is parsed once and normalised with replace
@@ -167,8 +230,9 @@ export function syncStep(
     }
   }
 
-  if (!scenariosEqual(prev.scenario, scenario) && needsWrite(search, scenario)) {
-    write(buildSyncedSearch(search, scenario));
+  const stateChanged = !scenariosEqual(prev.scenario, scenario) || prev.mode !== mode;
+  if (stateChanged && needsWrite(search, scenario, mode)) {
+    write(buildSyncedSearch(search, scenario, mode));
   }
   return { state: { seen, ownWrites }, actions };
 }

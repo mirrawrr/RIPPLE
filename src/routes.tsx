@@ -1,7 +1,12 @@
-import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { createBrowserRouter, createMemoryRouter, useLocation, type RouteObject } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { DEFAULT_APP_MODE, SCENARIO_DEFAULTS } from './config/constants';
 import { DatasetProvider } from './data/DatasetProvider';
+import { DemoDatasetProvider } from './data/DemoDatasetProvider';
+import { decodeAppStateFromSearchParams } from './domain/urlCodec';
 import type { ActiveScenario } from './engine/types';
+import { ModeProvider, useMode } from './state/ModeProvider';
 import { ScenarioProvider } from './state/ScenarioProvider';
 import { ExploreView } from './views/ExploreView';
 import { IntelligenceBriefView } from './views/IntelligenceBriefView';
@@ -20,18 +25,38 @@ export interface AppRoutesOptions {
 
 const handleOf = (viewId: ViewHandle['viewId']): ViewHandle => ({ viewId });
 
+/** Gives DemoDatasetProvider the current mode. It never fetches unless the mode is 'demo'. */
+function DemoDataForMode({ children }: { children: ReactNode }) {
+  const { mode } = useMode();
+  return <DemoDatasetProvider mode={mode}>{children}</DemoDatasetProvider>;
+}
+
 /**
  * Layout route: providers sit above the outlet and stay mounted across View changes. They live
  * inside the router because the URL sync hook (called once, in AppShell) needs router context.
+ * Order: ModeProvider > DatasetProvider > DemoDatasetProvider > ScenarioProvider > AppShell.
+ * The starting mode is read from the first location (no flash of Historical content on a
+ * `?mode=demo` deep link); the sync hook then normalises the URL and corrects invalid values.
  */
 function Root({ initialScenario }: AppRoutesOptions) {
+  const { search } = useLocation();
+  const [initialMode] = useState(
+    () =>
+      decodeAppStateFromSearchParams(new URLSearchParams(search), {
+        scenario: SCENARIO_DEFAULTS,
+        mode: DEFAULT_APP_MODE,
+      }).state.mode,
+  );
   return (
-    <DatasetProvider>
-      {/* ModeProvider (and DemoDatasetProvider) are inserted here by tasks 5.8 and 5.9. */}
-      <ScenarioProvider initialScenario={initialScenario}>
-        <AppShell />
-      </ScenarioProvider>
-    </DatasetProvider>
+    <ModeProvider initialMode={initialMode}>
+      <DatasetProvider>
+        <DemoDataForMode>
+          <ScenarioProvider initialScenario={initialScenario}>
+            <AppShell />
+          </ScenarioProvider>
+        </DemoDataForMode>
+      </DatasetProvider>
+    </ModeProvider>
   );
 }
 

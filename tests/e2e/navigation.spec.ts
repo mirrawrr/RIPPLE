@@ -32,13 +32,14 @@ test.describe('URL scenario loading', () => {
 });
 
 test.describe('View navigation', () => {
+  // Task 5.9: mode is decoded and written from state (canonical position after m, d, c), so the
+  // former `mode=whatever` (carried verbatim) became a valid `mode=demo`; invalid values are covered in mode.spec.ts.
   test('clicks preserve m,d,c, unrelated params and mode; one history entry per click', async ({ page }) => {
-    await page.goto('/?m=40&d=10&c=oil&x=1&mode=whatever');
+    await page.goto('/?m=40&d=10&c=oil&mode=demo&x=1');
     await expect(h1(page)).toHaveText('Overview');
     const start = await historyLength(page);
     const query = new URL(page.url()).search;
-    expect(query).toContain('x=1');
-    expect(query).toContain('mode=whatever');
+    expect(query).toBe('?m=40&d=10&c=oil&mode=demo&x=1');
     const targets = [
       ['Explore', '/explore'],
       ['Scenario Lab', '/scenario-lab'],

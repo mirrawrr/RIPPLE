@@ -47,20 +47,23 @@ describe('NavigationBar', () => {
     }
   });
 
-  it('carries the scenario and unrelated params (incl. mode) verbatim', () => {
+  // Task 5.9: mode now comes from state (canonical position, right after m, d, c), not verbatim.
+  it('carries the scenario, the mode (from state) and unrelated params', () => {
     const html = render('/explore?m=40&d=10&c=oil&x=1&mode=demo', { magnitudePercent: 40, durationDays: 10, commodityScope: 'oil' });
     const links = hrefs(html).filter(([label]) => VIEWS.some((x) => x.label === label));
     expect(links.map(([, h]) => h)).toEqual([
-      '/?m=40&d=10&c=oil&x=1&mode=demo',
-      '/explore?m=40&d=10&c=oil&x=1&mode=demo',
-      '/scenario-lab?m=40&d=10&c=oil&x=1&mode=demo',
-      '/intelligence-brief?m=40&d=10&c=oil&x=1&mode=demo',
+      '/?m=40&d=10&c=oil&mode=demo&x=1',
+      '/explore?m=40&d=10&c=oil&mode=demo&x=1',
+      '/scenario-lab?m=40&d=10&c=oil&mode=demo&x=1',
+      '/intelligence-brief?m=40&d=10&c=oil&mode=demo&x=1',
     ]);
   });
 
-  it('keeps a malformed mode param verbatim', () => {
+  it('does not carry a malformed mode param (state is historical; Task 5.9)', () => {
     const html = render('/scenario-lab?mode=DEMO');
-    expect(hrefs(html).some(([, h]) => h.endsWith('&mode=DEMO'))).toBe(true);
+    const links = hrefs(html).filter(([label]) => VIEWS.some((x) => x.label === label));
+    expect(links).toHaveLength(4);
+    expect(links.some(([, h]) => /mode/i.test(h))).toBe(false);
   });
 });
 
@@ -130,8 +133,15 @@ describe('source-level mounting rules', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('does not import the demo loader or provider from the shell', () => {
-    const shell = files.filter((f) => /(routes|App|AppShell|Footer|Header|NavigationBar)\.tsx$/.test(f) || f.includes('views'));
-    for (const f of shell) expect(readFileSync(f, 'utf8')).not.toMatch(/^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m);
+  // Task 5.9: routes.tsx mounts DemoDatasetProvider and DemoStatus reads it; nothing else in the shell or
+  // the Views touches the demo loader or provider (the Curated path never reaches demo code).
+  it('only routes.tsx and DemoStatus import the demo loader or provider from the shell and Views', () => {
+    const shell = files.filter((f) => /(routes|App|AppShell|Footer|Header|NavigationBar|ModeToggle|ModeBanner)\.tsx$/.test(f) || f.includes('views'));
+    for (const f of shell) {
+      if (f.endsWith('routes.tsx')) continue;
+      expect(readFileSync(f, 'utf8')).not.toMatch(/^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m);
+    }
+    const importers = files.filter((f) => /^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m.test(readFileSync(f, 'utf8')));
+    expect(importers.map((f) => f.replace(/\\/g, '/')).sort()).toEqual(['src/components/DemoStatus.tsx', 'src/data/DemoDatasetProvider.tsx', 'src/routes.tsx']);
   });
 });

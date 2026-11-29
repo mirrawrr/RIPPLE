@@ -6,13 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { CONTROL_LABELS, SCENARIO_DEFAULTS } from '../config/constants';
 import { decodeScenarioFromSearchParams } from '../domain/urlCodec';
 import type { ActiveScenario } from '../engine/types';
+import { ModeProvider } from './ModeProvider';
 import { ScenarioProvider } from './ScenarioProvider';
 import { createInitialScenarioState, scenarioActions, scenarioReducer } from './scenarioReducer';
 import { useScenarioUrlSync } from './useScenarioUrlSync';
 import {
   buildSyncedSearch,
   decodeUrlScenario,
+  decodeUrlState,
   findLiteralPlusFields,
+  navigationTarget,
   needsWrite,
   searchForNavigation,
 } from './urlSync';
@@ -102,14 +105,51 @@ describe('decodeUrlScenario', () => {
   });
 });
 
+describe('decodeUrlState (scenario + mode through the 4.20 codec)', () => {
+  const MODE_CORR = 'mode reset to historical';
+  it.each([
+    ['', 'historical', []],
+    ['?mode=historical', 'historical', []],
+    ['?mode=demo', 'demo', []],
+    ['?mode=Demo', 'historical', [MODE_CORR]],
+    ['?mode=', 'historical', [MODE_CORR]],
+    ['?mode=demo&mode=demo', 'historical', [MODE_CORR]],
+    ['?mode=demo&mode=historical', 'historical', [MODE_CORR]],
+  ] as const)('%j -> %s %j', (search, mode, corrections) => {
+    const r = decodeUrlState(search, D);
+    expect(r.mode).toBe(mode);
+    expect(r.corrections).toEqual(corrections);
+  });
+  it('keeps valid parameters when mode is invalid; corrections ordered m, d, c, mode', () => {
+    const r = decodeUrlState('?m=40&d=+5&c=oil&mode=x', D);
+    expect(r.scenario).toEqual(sc(40, 7, 'oil'));
+    expect(r.corrections).toEqual([DUR_CORR, MODE_CORR]);
+  });
+  it('decodeUrlScenario never reports mode corrections', () => {
+    expect(decodeUrlScenario('?mode=x', D).corrections).toEqual([]);
+  });
+});
+
+describe('navigationTarget (nav links and call-to-actions)', () => {
+  it('builds the search from state, not from the verbatim URL', () => {
+    const t = navigationTarget('/explore', '?m=1&mode=Demo&x=1', sc(40, 10, 'oil'), 'historical');
+    expect(t).toEqual({ pathname: '/explore', search: '?m=40&d=10&c=oil&x=1', hash: '' });
+    expect(navigationTarget('/', '', D, 'demo').search).toBe('?m=25&d=7&c=both&mode=demo');
+  });
+});
+
 describe('buildSyncedSearch / needsWrite', () => {
   it('puts canonical m, d, c first and keeps other params in order', () => {
     expect(buildSyncedSearch('?x=1&c=oil&y=a+b&m=5', sc(5, 7, 'oil'))).toBe('m=5&d=7&c=oil&x=1&y=a+b');
   });
-  it('preserves mode verbatim, even malformed or repeated', () => {
-    expect(buildSyncedSearch('?mode=Demo&m=5', D)).toBe('m=25&d=7&c=both&mode=Demo');
-    expect(buildSyncedSearch('?mode=demo&mode=historical', D)).toBe('m=25&d=7&c=both&mode=demo&mode=historical');
-    expect(buildSyncedSearch('?mode=demo', D)).toBe('m=25&d=7&c=both&mode=demo');
+  // Task 5.9: mode is no longer carried verbatim. It is written from STATE (Req 22.13).
+  it('writes mode from state: demo writes mode=demo, historical omits it, invalid or repeated entries are dropped', () => {
+    expect(buildSyncedSearch('?mode=Demo&m=5', D)).toBe('m=25&d=7&c=both');
+    expect(buildSyncedSearch('?mode=demo&mode=historical', D)).toBe('m=25&d=7&c=both');
+    expect(buildSyncedSearch('?mode=demo', D)).toBe('m=25&d=7&c=both'); // state mode defaults to historical
+    expect(buildSyncedSearch('?mode=demo', D, 'demo')).toBe('m=25&d=7&c=both&mode=demo');
+    expect(buildSyncedSearch('?x=1&mode=Demo&mode=demo&y=2', D, 'demo')).toBe('m=25&d=7&c=both&mode=demo&x=1&y=2');
+    expect(buildSyncedSearch('?mode=historical&x=1', D, 'historical')).toBe('m=25&d=7&c=both&x=1');
     expect(buildSyncedSearch('', D)).not.toContain('mode');
   });
   it('collapses duplicate m/d/c and keeps duplicates of other params', () => {
@@ -173,7 +213,7 @@ describe('useScenarioUrlSync (source level; effects are covered by 5.4/e2e)', ()
       createElement(
         MemoryRouter,
         { initialEntries: ['/?m=999'] },
-        createElement(ScenarioProvider, null, createElement(Probe)),
+        createElement(ModeProvider, null, createElement(ScenarioProvider, null, createElement(Probe))),
       ),
     );
     expect(html).toContain('n=0'); // effects do not run during server rendering
