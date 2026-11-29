@@ -105,6 +105,74 @@ export function needsWrite(currentRawSearch: string, scenario: ActiveScenario): 
 /** Search string for View navigation links (push is the NavigationBar's job; Req 1.3). */
 export const searchForNavigation = buildSyncedSearch;
 
+/** Memory of the sync decision logic between effect runs (kept in a ref by the hook). */
+export interface SyncState {
+  /** What the previous step saw; null before mount. */
+  seen: { search: string; scenario: ActiveScenario } | null;
+  /** Searches written (replace) and not yet seen coming back as a location change. */
+  ownWrites: string[];
+}
+
+export const INITIAL_SYNC_STATE: SyncState = { seen: null, ownWrites: [] };
+
+export type SyncAction =
+  | { type: 'hydrate'; scenario: ActiveScenario }
+  | { type: 'corrections'; items: string[] }
+  /** Rewrite the current history entry with this search (no leading '?'). */
+  | { type: 'replace'; search: string };
+
+/**
+ * Pure decision step of the hook's effect. `input.search` is the location search (may start with
+ * '?'), `input.scenario` the current reducer scenario. Returns the next memory and the actions
+ * to apply, in order. Behaviour is the former inline logic of `useScenarioUrlSync`.
+ */
+export function syncStep(
+  state: SyncState,
+  input: { search: string; scenario: ActiveScenario },
+  defaults: ActiveScenario,
+): { state: SyncState; actions: SyncAction[] } {
+  const { search, scenario } = input;
+  const actions: SyncAction[] = [];
+  let ownWrites = [...state.ownWrites];
+
+  const write = (nextSearch: string) => {
+    if (ownWrites[ownWrites.length - 1] === nextSearch) return; // identical write already in flight
+    ownWrites = [...ownWrites, nextSearch];
+    actions.push({ type: 'replace', search: nextSearch });
+  };
+
+  const adoptUrl = () => {
+    const decoded = decodeUrlScenario(search, defaults);
+    actions.push({ type: 'hydrate', scenario: decoded.scenario });
+    if (decoded.corrections.length > 0) actions.push({ type: 'corrections', items: decoded.corrections });
+    if (needsWrite(search, decoded.scenario)) write(buildSyncedSearch(search, decoded.scenario));
+  };
+
+  const prev = state.seen;
+  const seen = { search, scenario };
+
+  if (prev === null) {
+    adoptUrl(); // mount: URL is parsed once and normalised with replace
+    return { state: { seen, ownWrites }, actions };
+  }
+
+  if (prev.search !== search) {
+    const idx = ownWrites.indexOf(stripQuestionMark(search));
+    if (idx !== -1) {
+      ownWrites.splice(0, idx + 1); // our own write coming back: ignore
+    } else {
+      ownWrites = []; // external change (back/forward, manual edit)
+      adoptUrl();
+      return { state: { seen, ownWrites }, actions };
+    }
+  }
+
+  if (!scenariosEqual(prev.scenario, scenario) && needsWrite(search, scenario)) {
+    write(buildSyncedSearch(search, scenario));
+  }
+  return { state: { seen, ownWrites }, actions };
+}
+
 export function scenariosEqual(a: ActiveScenario, b: ActiveScenario): boolean {
   return (
     a.magnitudePercent === b.magnitudePercent &&

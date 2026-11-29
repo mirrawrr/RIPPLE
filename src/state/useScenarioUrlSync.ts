@@ -4,6 +4,9 @@
  * rewrites the current entry (`replace: true`); View changes are the NavigationBar's job and
  * use `searchForNavigation`. It never reads or interprets `mode`.
  *
+ * The decision logic is the pure `syncStep` in urlSync.ts (tested in urlSyncHistory.test.ts);
+ * this hook only applies its actions.
+ *
  * Loop prevention: (1) equality check before every write (`needsWrite`), (2) searches this hook
  * wrote are remembered and the matching location change is ignored, (3) `hydrate` returns the
  * identical state when values already match, and normalisation is idempotent.
@@ -11,15 +14,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SCENARIO_DEFAULTS } from '../config/constants';
-import type { ActiveScenario } from '../engine/types';
 import { useScenario } from './ScenarioProvider';
-import {
-  buildSyncedSearch,
-  decodeUrlScenario,
-  needsWrite,
-  scenariosEqual,
-  searchForNavigation,
-} from './urlSync';
+import { INITIAL_SYNC_STATE, searchForNavigation, syncStep, type SyncState } from './urlSync';
 
 export { searchForNavigation };
 
@@ -37,51 +33,22 @@ export function useScenarioUrlSync(): UrlCorrections {
   const [corrections, setCorrections] = useState<string[]>([]);
   const dismiss = useCallback(() => setCorrections([]), []);
 
-  /** What the previous effect run saw; null before mount. */
-  const seen = useRef<{ search: string; scenario: ActiveScenario } | null>(null);
-  /** Searches this hook wrote and has not yet seen come back as a location change. */
-  const ownWrites = useRef<string[]>([]);
+  /** Decision memory between effect runs (previous search/scenario, own pending writes). */
+  const syncRef = useRef<SyncState>(INITIAL_SYNC_STATE);
 
   const { pathname, hash, search, state } = location;
 
   useEffect(() => {
-    const write = (nextSearch: string) => {
-      const queue = ownWrites.current;
-      if (queue[queue.length - 1] === nextSearch) return; // identical write already in flight
-      ownWrites.current = [...queue, nextSearch];
-      navigate({ pathname, search: nextSearch, hash }, { replace: true, state });
-    };
-
-    const adoptUrl = () => {
-      const decoded = decodeUrlScenario(search, SCENARIO_DEFAULTS);
-      hydrate(decoded.scenario);
-      if (decoded.corrections.length > 0) {
-        setCorrections((prev) => [...prev, ...decoded.corrections]);
-      }
-      if (needsWrite(search, decoded.scenario)) write(buildSyncedSearch(search, decoded.scenario));
-    };
-
-    const prev = seen.current;
-    seen.current = { search, scenario };
-
-    if (prev === null) {
-      adoptUrl(); // mount: URL is parsed once and normalised with replace
-      return;
-    }
-
-    if (prev.search !== search) {
-      const idx = ownWrites.current.indexOf(search.replace(/^\?/, ''));
-      if (idx !== -1) {
-        ownWrites.current.splice(0, idx + 1); // our own write coming back: ignore
+    const step = syncStep(syncRef.current, { search, scenario }, SCENARIO_DEFAULTS);
+    syncRef.current = step.state;
+    for (const action of step.actions) {
+      if (action.type === 'hydrate') {
+        hydrate(action.scenario);
+      } else if (action.type === 'corrections') {
+        setCorrections((prev) => [...prev, ...action.items]);
       } else {
-        ownWrites.current = []; // external change (back/forward, manual edit)
-        adoptUrl();
-        return;
+        navigate({ pathname, search: action.search, hash }, { replace: true, state });
       }
-    }
-
-    if (!scenariosEqual(prev.scenario, scenario) && needsWrite(search, scenario)) {
-      write(buildSyncedSearch(search, scenario));
     }
   }, [search, scenario, pathname, hash, state, hydrate, navigate]);
 

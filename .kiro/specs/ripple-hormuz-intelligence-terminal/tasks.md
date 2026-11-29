@@ -326,7 +326,7 @@ Rules that apply to every task:
     - _Requirements: 1.4, 1.5, 6.10_
     - _Design: Scenario query parameters and state/URL synchronisation (loop prevention)_
 
-  - [ ] 5.4 Write URL sync unit tests
+  - [x] 5.4 Write URL sync unit tests
     - Assert normalisation idempotence, no extra history entry per scenario edit, correct handling of back/forward and manual URL edits, correction notice for each bad parameter, and no write loops.
     - **Validates: Requirements 1.4, 1.5, 6.10**
     - Prerequisites: 5.3.
