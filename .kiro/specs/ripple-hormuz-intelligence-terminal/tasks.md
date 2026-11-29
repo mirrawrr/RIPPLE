@@ -338,7 +338,7 @@ Rules that apply to every task:
     - _Requirements: 1.1, 1.2, 1.3, 1.6, 1.7, 12.7, 12.10, 12.11, 14.3, 14.5, 14.6, 14.8_
     - _Design: Component tree, Component responsibilities, Accessibility_
 
-  - [ ] 5.6 Set up Playwright and axe, and scan the shell
+  - [x] 5.6 Set up Playwright and axe, and scan the shell
     - Configure Playwright and a reusable axe helper that fails on any WCAG 2.2 A/AA violation. Add a spec asserting the shell on each placeholder View: landmarks once each, one `h1`, skip link first focusable, nav `aria-current`, and zero axe violations.
     - **Validates: Requirements 14.1, 14.5, 14.6, 18.6**
     - Prerequisites: 5.5.

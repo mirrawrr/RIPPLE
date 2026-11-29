@@ -345,6 +345,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1795981345360
       }
+    ],
+    "5.6 Set up Playwright and axe, and scan the shell": [
+      {
+        "executionId": "127dcea3-e311-42e0-9d3c-4600f382652d",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795982066646
+      },
+      {
+        "executionId": "efbea8f2-e29b-4743-b237-3117b0f1108d",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795983378831
+      }
     ]
   }
 }
