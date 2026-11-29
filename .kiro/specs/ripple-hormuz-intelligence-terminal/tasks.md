@@ -418,7 +418,7 @@ Rules that apply to every task:
     - _Requirements: 7.10, 12.1, 12.12, 22.2, 22.6, 22.7, 22.9, 22.12_
     - _Design: Cross-view consistency and content rules (single derived view-model layer, demo labelling table), Illustrative Demo Mode (structure), Correctness Property 18_
 
-  - [ ] 7.7 Build shared display components
+  - [x] 7.7 Build shared display components
     - Create `ClassLabel`, `ExposureDisclaimer` (the only way an index value is rendered), `ReferenceStatement`, `ObservationAgeNote` (with Older_Period_Notice, no accuracy wording), `SourceUnavailable`, and `LicenceAttribution`.
     - Add the `Illustrative` variant to `ClassLabel` (rendered only from demo view-model labels), a separate `DemoMarker` component (not a Class_Label), and make `ReferenceStatement` mode-aware (Demo_Reference_Statement in demo mode).
     - Acceptance: a figure cannot be rendered without exactly one Class_Label; an index cannot render without the disclaimer; `Illustrative` cannot be passed from a Historical view-model.
