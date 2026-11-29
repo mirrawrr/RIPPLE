@@ -331,7 +331,7 @@ Rules that apply to every task:
     - **Validates: Requirements 1.4, 1.5, 6.10**
     - Prerequisites: 5.3.
 
-  - [ ] 5.5 Build the router and AppShell skeleton
+  - [x] 5.5 Build the router and AppShell skeleton
     - Create `createBrowserRouter` routes for four Views with placeholder content, a catch-all that renders the Overview with a not-found notice naming the path and keeping valid params, `NavigationBar` (links built from the current Active_Scenario, `aria-current="page"`), `SkipLink`, `Header` with Analysis_Date and Reference_Statement, `Footer` with dataset version, Build_Date and licence roll-up (or "Dataset version unavailable"), and one polite `LiveRegion` announcing View changes. One `h1`, and one header, nav, main and footer per View.
     - Wire `DatasetProvider` and `ScenarioProvider` above the router outlet.
     - Prerequisites: 5.3, 2.5, 3.5.

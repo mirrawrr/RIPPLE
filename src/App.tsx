@@ -1,7 +1,6 @@
+import { RouterProvider } from 'react-router-dom';
+import { getBrowserRouter } from './routes';
+
 export default function App() {
-  return (
-    <main>
-      <h1>RIPPLE</h1>
-    </main>
-  );
+  return <RouterProvider router={getBrowserRouter()} />;
 }

@@ -328,6 +328,23 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1795980322833
       }
+    ],
+    "5.5 Build the router and AppShell skeleton": [
+      {
+        "executionId": "49d8489c-db86-4278-a4ce-63040a9c4d27",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795980592666
+      },
+      {
+        "executionId": "33adb129-25bd-4cfc-84c1-0c9dcea4ec86",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795980715185
+      },
+      {
+        "executionId": "33adb129-25bd-4cfc-84c1-0c9dcea4ec86",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1795981345360
+      }
     ]
   }
 }
