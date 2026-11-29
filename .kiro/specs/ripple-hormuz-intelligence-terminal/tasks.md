@@ -377,7 +377,7 @@ Rules that apply to every task:
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Phase 2 - View-model layer, ranking and shared display components
-  - [ ] 7.1 Implement formatters and Observation_Age
+  - [x] 7.1 Implement formatters and Observation_Age
     - In `src/domain/`, implement `formatQuantity`, `formatReferencePeriod`, `formatObservationAge` ("reference period ended N years and M months before the analysis date"), `formatClassLabel`, and `computeObservationAge` with a stale flag that is true only when age in months strictly exceeds `STALE_THRESHOLD_MONTHS`.
     - Prerequisites: 1.3.
     - _Requirements: 12.1, 12.8, 12.9_
