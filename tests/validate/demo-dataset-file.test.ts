@@ -69,7 +69,7 @@ describe('public/data/demo/demo-dataset.json', () => {
         chokepointId: 'demo-chokepoint-hormuz',
         commodityId: 'demo-oil',
         value: 1000,
-        unit: 'demo oil units per day',
+        unit: 'demo oil units',
         timeBasis: 'per-day',
       },
       {
@@ -77,7 +77,7 @@ describe('public/data/demo/demo-dataset.json', () => {
         chokepointId: 'demo-chokepoint-hormuz',
         commodityId: 'demo-lng',
         value: 73000,
-        unit: 'demo LNG units per year',
+        unit: 'demo LNG units',
         timeBasis: 'per-year',
         periodDayCount: { days: 365 },
       },

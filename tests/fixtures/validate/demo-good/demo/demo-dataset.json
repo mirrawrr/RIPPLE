@@ -20,7 +20,7 @@
       "chokepointId": "demo-chokepoint-a",
       "commodityId": "demo-oil",
       "value": 1000,
-      "unit": "demo oil units per day",
+      "unit": "demo oil units",
       "timeBasis": "per-day",
       "fictionalAssumption": "Round synthetic value chosen for demonstration; it is not an observation."
     },
@@ -30,7 +30,7 @@
       "chokepointId": "demo-chokepoint-a",
       "commodityId": "demo-lng",
       "value": 73000,
-      "unit": "demo LNG units per year",
+      "unit": "demo LNG units",
       "timeBasis": "per-year",
       "periodDayCount": { "days": 365 },
       "fictionalAssumption": "Round synthetic value chosen for demonstration; it is not an observation."

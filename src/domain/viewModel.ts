@@ -32,7 +32,7 @@ import {
 } from '../config/constants';
 import type { LoadedDataset } from '../data/loader';
 import type { DemoDataset, DemoDependencyShare, DemoFlow, HistoricalObservation, SourceRecord } from '../data/schema';
-import { calculate } from '../engine/calculate';
+import { calculate, ENGINE_ASSUMPTIONS, FORMULAS } from '../engine';
 import type {
   ActiveScenario,
   CalculatedValue,
@@ -55,18 +55,6 @@ export const DEMO_COMMODITY_MAP: Readonly<Record<string, CommodityId>> = {
   'demo-oil': 'oil',
   'demo-lng': 'lng',
 };
-
-/** Modelling assumption text (Req 7.14). */
-export const NO_REROUTING_ASSUMPTION = 'Assumes zero rerouting, zero pipeline bypass and zero stock drawdown.';
-
-/** Formula texts (Req 7.10), plain text so every View shows the same wording. */
-export const FORMULAS = {
-  baselineDailyFlow:
-    'Baseline_Daily_Flow = Baseline_Transit_Flow / Period_Day_Count (per-year basis); equal to Baseline_Transit_Flow (per-day basis)',
-  dailyReducedFlow: 'Daily Hypothetically_Reduced_Flow = Baseline_Daily_Flow x Disruption_Magnitude / 100',
-  cumulativeReducedFlow: 'Cumulative Hypothetically_Reduced_Flow = daily Hypothetically_Reduced_Flow x Disruption_Duration',
-  scenarioExposureIndex: 'Scenario_Exposure_Index = verified import share x Disruption_Magnitude / 100',
-} as const;
 
 /** Announcement length limit (Req 14.9, 22.7), prefix included. */
 export const ANNOUNCEMENT_MAX_LENGTH = 150;
@@ -252,6 +240,22 @@ export interface DemoCommodityViewModel {
   exposureChart: ChartText;
 }
 
+/** Demo presentation copy of an engine formula input: the classification never reads "Historical". */
+export interface DemoFormulaInputDescriptor {
+  field: string;
+  term: string;
+  classLabel: DemoClassLabel;
+}
+
+/** Demo presentation copy of an engine FormulaDescriptor. Text, field and term are verbatim. */
+export interface DemoFormulaDescriptor {
+  text: string;
+  inputs: readonly DemoFormulaInputDescriptor[];
+  resultClassLabel: DemoClassLabel;
+}
+
+export type DemoFormulas = { [K in keyof typeof FORMULAS]: DemoFormulaDescriptor };
+
 interface DemoViewModelBase {
   mode: 'demo';
   analysisDate: string;
@@ -261,7 +265,7 @@ interface DemoViewModelBase {
     commodityScope: ActiveScenario['commodityScope'];
   };
   commodityIds: CommodityId[];
-  formulas: typeof FORMULAS;
+  formulas: DemoFormulas;
   titlePrefix: typeof DEMO_TITLE_PREFIX;
   noSourceText: typeof DEMO_NO_SOURCE_TEXT;
   /** Begins with DEMO_ANNOUNCEMENT_PREFIX and has at most 150 characters. */
@@ -327,9 +331,24 @@ const commoditiesInScope = (scope: ActiveScenario['commodityScope']): CommodityI
 
 const notCalculable = (missingInputs: string[]): CalculatedValue => ({ status: 'not-calculable', missingInputs });
 
-function calculatedText(v: CalculatedValue): string {
+/**
+ * Rate wording appended to a quantity, derived from the time basis metadata, never from the unit
+ * text (Req 4.4, 7.3, 7.4, 7.7). `null` means a total quantity with no rate suffix.
+ */
+export type RateSuffix = 'per day' | 'per year' | null;
+
+/** The rate wording of a recorded time basis. */
+export const rateOfTimeBasis = (timeBasis: 'per-day' | 'per-year'): 'per day' | 'per year' =>
+  timeBasis === 'per-year' ? 'per year' : 'per day';
+
+/** The source unit passed through verbatim, followed by the rate wording when there is one. */
+function quantityText(value: number, unit: string, rate: RateSuffix): string {
+  return formatQuantity(value, rate ? `${unit} ${rate}` : unit);
+}
+
+function calculatedText(v: CalculatedValue, rate: RateSuffix = null): string {
   return v.status === 'calculated'
-    ? formatQuantity(v.value, v.unit)
+    ? quantityText(v.value, v.unit, rate)
     : `Not calculable: missing ${v.missingInputs.join(', ')}`;
 }
 
@@ -368,15 +387,15 @@ function announcementBodies(
   const full = entries
     .map(({ name, figures: f }) =>
       f.dailyReducedFlow.status === 'calculated' && f.cumulativeReducedFlow.status === 'calculated'
-        ? `${name}: daily ${calculatedText(f.dailyReducedFlow)}, ${durationDays}-day ${calculatedText(f.cumulativeReducedFlow)}.`
+        ? `${name}: daily ${calculatedText(f.dailyReducedFlow, 'per day')}, ${durationDays}-day ${calculatedText(f.cumulativeReducedFlow)}.`
         : f.dailyReducedFlow.status === 'calculated'
-          ? `${name}: daily ${calculatedText(f.dailyReducedFlow)}, cumulative not calculable.`
+          ? `${name}: daily ${calculatedText(f.dailyReducedFlow, 'per day')}, cumulative not calculable.`
           : `${name}: not calculable.`,
     )
     .join(' ');
   const short = entries
     .map(({ name, figures: f }) =>
-      f.dailyReducedFlow.status === 'calculated' ? `${name}: ${calculatedText(f.dailyReducedFlow)}.` : `${name}: not calculable.`,
+      f.dailyReducedFlow.status === 'calculated' ? `${name}: ${calculatedText(f.dailyReducedFlow, 'per day')}.` : `${name}: not calculable.`,
     )
     .join(' ');
   return [full, short];
@@ -429,13 +448,14 @@ function selectHistorical({ dataset, scenario, analysisDate }: SelectViewModelIn
     period: { start: string; end: string },
     sources: SourceRecord[],
     evidence: EvidenceRef,
+    rate: RateSuffix = null,
   ): HistoricalInput => {
     const age = computeObservationAge(period.end, analysisDate);
     return {
       label: CLASS_LABELS.historical,
       value,
       unit,
-      text: formatQuantity(value, unit),
+      text: quantityText(value, unit, rate),
       referencePeriod: period,
       referencePeriodText: formatReferencePeriod(period),
       observationAge: age,
@@ -499,10 +519,10 @@ function selectHistorical({ dataset, scenario, analysisDate }: SelectViewModelIn
   const engine = calculate({ scenario, flows, dependencyShares });
   const ranked = rankExposureByCommodity(engine.exposureByCommodity);
 
-  const calcFigure = (result: CalculatedValue): CalculatedFigure => ({
+  const calcFigure = (result: CalculatedValue, rate: RateSuffix): CalculatedFigure => ({
     label: CLASS_LABELS.calculated,
     result,
-    text: calculatedText(result),
+    text: calculatedText(result, rate),
   });
 
   const commodities: Record<string, HistoricalCommodityViewModel> = {};
@@ -524,6 +544,7 @@ function selectHistorical({ dataset, scenario, analysisDate }: SelectViewModelIn
           { start: obs.referencePeriodStart, end: obs.referencePeriodEnd },
           sources,
           { kind: 'historical-observation', recordId: obs.id, sourceRecordIds: sources.map((s) => s.id as string) },
+          rateOfTimeBasis(obs.timeBasis),
         ),
         timeBasis: obs.timeBasis,
         periodDayCount: days
@@ -567,9 +588,9 @@ function selectHistorical({ dataset, scenario, analysisDate }: SelectViewModelIn
       commodityId,
       name,
       baseline,
-      baselineDailyFlow: calcFigure(figures.baselineDailyFlow),
-      dailyReducedFlow: calcFigure(figures.dailyReducedFlow),
-      cumulativeReducedFlow: calcFigure(figures.cumulativeReducedFlow),
+      baselineDailyFlow: calcFigure(figures.baselineDailyFlow, 'per day'),
+      dailyReducedFlow: calcFigure(figures.dailyReducedFlow, 'per day'),
+      cumulativeReducedFlow: calcFigure(figures.cumulativeReducedFlow, null),
       exposure,
       exposureDisclaimer: SCENARIO_EXPOSURE_DISCLAIMER,
       flowChart: text.flow,
@@ -599,7 +620,7 @@ function selectHistorical({ dataset, scenario, analysisDate }: SelectViewModelIn
     commodityIds: ids,
     commodities,
     formulas: FORMULAS,
-    assumptions: [NO_REROUTING_ASSUMPTION],
+    assumptions: [...ENGINE_ASSUMPTIONS],
     engine,
     announcement: fitAnnouncement(
       HISTORICAL_ANNOUNCEMENT_PREFIX,
@@ -658,6 +679,27 @@ function demoScenario(scenario: ActiveScenario): DemoViewModelBase['scenario'] {
   };
 }
 
+/** Historical becomes Illustrative; Hypothetical and Calculated are unchanged. */
+function toDemoClassLabel(label: ClassLabel): DemoClassLabel {
+  return label === CLASS_LABELS.historical ? ILLUSTRATIVE_LABEL : label;
+}
+
+/**
+ * New presentation copies of the engine FORMULAS for the demo branch. Only classification fields are
+ * mapped; every other field (including `text`) is copied verbatim. The engine objects are not mutated.
+ */
+function demoFormulas(): DemoFormulas {
+  const out: Record<string, DemoFormulaDescriptor> = {};
+  for (const [key, descriptor] of Object.entries(FORMULAS)) {
+    out[key] = {
+      ...descriptor,
+      inputs: descriptor.inputs.map((input) => ({ ...input, classLabel: toDemoClassLabel(input.classLabel) })),
+      resultClassLabel: toDemoClassLabel(descriptor.resultClassLabel),
+    };
+  }
+  return out as DemoFormulas;
+}
+
 function demoCommodityName(demo: DemoState, commodityId: CommodityId): string {
   const found = demo.demo?.commodities.find((c) => DEMO_COMMODITY_MAP[c.id as string] === commodityId);
   return found?.name ?? commodityId;
@@ -670,7 +712,7 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
     analysisDate,
     scenario: demoScenario(scenario),
     commodityIds: ids,
-    formulas: FORMULAS,
+    formulas: demoFormulas(),
     titlePrefix: DEMO_TITLE_PREFIX as typeof DEMO_TITLE_PREFIX,
     noSourceText: DEMO_NO_SOURCE_TEXT as typeof DEMO_NO_SOURCE_TEXT,
   };
@@ -701,7 +743,7 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
       file: demo.file,
       ...(demo.status === 'error' ? { error: demo.error } : {}),
       commodities,
-      assumptions: [NO_REROUTING_ASSUMPTION],
+      assumptions: [...ENGINE_ASSUMPTIONS],
       announcement: fitAnnouncement(DEMO_ANNOUNCEMENT_PREFIX, [DEMO_DATA_UNAVAILABLE_TEXT + '.']),
     };
   }
@@ -730,17 +772,23 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
   const engine = calculate({ scenario, flows, dependencyShares });
   const ranked = rankExposureByCommodity(engine.exposureByCommodity);
 
-  const calcFigure = (result: CalculatedValue): DemoCalculatedFigure => ({
+  const calcFigure = (result: CalculatedValue, rate: RateSuffix): DemoCalculatedFigure => ({
     label: CLASS_LABELS.calculated,
     result,
-    text: calculatedText(result),
+    text: calculatedText(result, rate),
     marker: DEMO_MARKER,
   });
-  const demoInput = (value: number, unit: string, assumption: string, itemId: string): DemoInput => ({
+  const demoInput = (
+    value: number,
+    unit: string,
+    assumption: string,
+    itemId: string,
+    rate: RateSuffix = null,
+  ): DemoInput => ({
     label: ILLUSTRATIVE_LABEL,
     value,
     unit,
-    text: formatQuantity(value, unit),
+    text: quantityText(value, unit, rate),
     noSourceText: DEMO_NO_SOURCE_TEXT,
     fictionalAssumption: assumption,
     evidence: { kind: 'demo-item', itemId },
@@ -758,7 +806,7 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
       const { flow } = rec;
       baseline = {
         status: 'available',
-        ...demoInput(flow.value, flow.unit, flow.fictionalAssumption, flow.id),
+        ...demoInput(flow.value, flow.unit, flow.fictionalAssumption, flow.id, rateOfTimeBasis(flow.timeBasis)),
         timeBasis: flow.timeBasis,
         periodDayCount: flow.periodDayCount
           ? {
@@ -798,9 +846,9 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
       commodityId,
       name,
       baseline,
-      baselineDailyFlow: calcFigure(figures.baselineDailyFlow),
-      dailyReducedFlow: calcFigure(figures.dailyReducedFlow),
-      cumulativeReducedFlow: calcFigure(figures.cumulativeReducedFlow),
+      baselineDailyFlow: calcFigure(figures.baselineDailyFlow, 'per day'),
+      dailyReducedFlow: calcFigure(figures.dailyReducedFlow, 'per day'),
+      cumulativeReducedFlow: calcFigure(figures.cumulativeReducedFlow, null),
       exposure,
       exposureDisclaimer: SCENARIO_EXPOSURE_DISCLAIMER,
       flowChart: text.flow,
@@ -813,7 +861,7 @@ function selectDemo({ demo, scenario, analysisDate }: SelectViewModelInput): Dem
     ...base,
     demoStatus: 'ready',
     commodities,
-    assumptions: [NO_REROUTING_ASSUMPTION, ...data.assumptions],
+    assumptions: [...ENGINE_ASSUMPTIONS, ...data.assumptions],
     engine,
     announcement: fitAnnouncement(DEMO_ANNOUNCEMENT_PREFIX, announcementBodies(announcementEntries, scenario.durationDays)),
   };

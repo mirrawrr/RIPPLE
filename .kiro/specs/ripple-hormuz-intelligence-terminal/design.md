@@ -593,8 +593,8 @@ Demo records have no `sourceRecordIds`, no `verificationStatus`, no reference pe
 | Chokepoint | `demo-chokepoint-hormuz` | Strait of Hormuz (illustrative scenario location, synthetic flows) | n/a |
 | Commodity | `demo-oil` | Demo oil (fictional units) | n/a |
 | Commodity | `demo-lng` | Demo LNG (fictional units) | n/a |
-| Flow | `demo-flow-oil` | "demo oil units per day", per-day | 1000 |
-| Flow | `demo-flow-lng` | "demo LNG units per year", per-year, `periodDayCount.days = 365` (200 per day) | 73000 |
+| Flow | `demo-flow-oil` | "demo oil units", per-day | 1000 |
+| Flow | `demo-flow-lng` | "demo LNG units", per-year, `periodDayCount.days = 365` (200 per day) | 73000 |
 | Economy | `demo-economy-a` to `demo-economy-d` | "Demo Economy A (fictional)" to "Demo Economy D (fictional)" | n/a |
 | Share (oil) | `demo-share-oil-a`, `-b`, `-c` | Economies A, B, C | 80, 50, 20 (percent) |
 | Share (LNG) | `demo-share-lng-a`, `-d` | Economies A, D | 60, 30 (percent) |

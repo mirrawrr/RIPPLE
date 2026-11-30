@@ -56,11 +56,11 @@ const approvedContent = {
   flows: [
     {
       id: 'demo-flow-oil', synthetic: true, chokepointId: 'demo-chokepoint-hormuz', commodityId: 'demo-oil',
-      value: 1000, unit: 'demo oil units per day', timeBasis: 'per-day', fictionalAssumption: 'Round synthetic value; not an observation.',
+      value: 1000, unit: 'demo oil units', timeBasis: 'per-day', fictionalAssumption: 'Round synthetic value; not an observation.',
     },
     {
       id: 'demo-flow-lng', synthetic: true, chokepointId: 'demo-chokepoint-hormuz', commodityId: 'demo-lng',
-      value: 73000, unit: 'demo LNG units per year', timeBasis: 'per-year', periodDayCount: { days: 365 },
+      value: 73000, unit: 'demo LNG units', timeBasis: 'per-year', periodDayCount: { days: 365 },
       fictionalAssumption: 'Round synthetic value; not an observation.',
     },
   ],

@@ -16,7 +16,7 @@ import {
 import type { LoadedDataset } from '../data/loader';
 import { DEMO_FILE, type DemoState } from '../data/demoLoader';
 import { DemoDatasetSchema } from '../data/schema';
-import { calculate } from '../engine/calculate';
+import { calculate, ENGINE_ASSUMPTIONS, FORMULAS } from '../engine';
 import type { ActiveScenario } from '../engine/types';
 import { mapDemoFlow, selectViewModel, type DemoReadyViewModel, type HistoricalViewModel } from './viewModel';
 
@@ -170,7 +170,7 @@ describe('selectViewModel: historical branch', () => {
       sourceRecordIds: ['s-oil'],
     });
     expect(oil.baselineDailyFlow.label).toBe('Calculated');
-    expect(oil.dailyReducedFlow.text).toBe('500 test oil unit');
+    expect(oil.dailyReducedFlow.text).toBe('500 test oil unit per day');
 
     const lng = vm.commodities.lng;
     if (lng.baseline.status !== 'available') throw new Error('unreachable');
@@ -276,7 +276,7 @@ describe('selectViewModel: demo branch', () => {
       chokepointId: 'demo-chokepoint-hormuz',
       commodityId: 'oil',
       baselineTransitFlow: 1000,
-      unit: 'demo oil units per day',
+      unit: 'demo oil units',
       timeBasis: 'per-day',
     });
     expect(Object.keys(vm.commodities)).toEqual(['oil', 'lng']);
@@ -316,7 +316,7 @@ describe('selectViewModel: demo branch', () => {
       expect(c.cumulativeReducedFlow.label).toBe('Calculated');
       for (const e of c.exposure) expect(e.label).toBe('Calculated');
     }
-    expect(vm.commodities.lng.baselineDailyFlow.result).toEqual({ status: 'calculated', value: 200, unit: 'demo LNG units per year' });
+    expect(vm.commodities.lng.baselineDailyFlow.result).toEqual({ status: 'calculated', value: 200, unit: 'demo LNG units' });
   });
 
   it('(e) never shows the label Historical', () => {
@@ -379,12 +379,12 @@ describe('selectViewModel: demo branch', () => {
     const direct = calculate({
       scenario: SCENARIO,
       flows: [
-        { chokepointId: 'demo-chokepoint-hormuz', commodityId: 'oil', baselineTransitFlow: 1000, unit: 'demo oil units per day', timeBasis: 'per-day' },
+        { chokepointId: 'demo-chokepoint-hormuz', commodityId: 'oil', baselineTransitFlow: 1000, unit: 'demo oil units', timeBasis: 'per-day' },
         {
           chokepointId: 'demo-chokepoint-hormuz',
           commodityId: 'lng',
           baselineTransitFlow: 73000,
-          unit: 'demo LNG units per year',
+          unit: 'demo LNG units',
           timeBasis: 'per-year',
           periodDayCount: 365,
         },
@@ -398,7 +398,7 @@ describe('selectViewModel: demo branch', () => {
       })),
     });
     expect(vm.engine).toEqual(direct);
-    expect(vm.commodities.oil.dailyReducedFlow.result).toEqual({ status: 'calculated', value: 250, unit: 'demo oil units per day' });
+    expect(vm.commodities.oil.dailyReducedFlow.result).toEqual({ status: 'calculated', value: 250, unit: 'demo oil units' });
   });
 
   it('never reads a Curated baseline or share', () => {
@@ -426,5 +426,127 @@ describe('selectViewModel: demo branch', () => {
     }
     expect(v.announcement.startsWith('Illustrative demo.')).toBe(true);
     expect(JSON.stringify(v)).not.toMatch(/Test oil|Test Economy|2000|test oil unit/);
+  });
+});
+
+/* ---------- Presentation: unit and time basis are separate (Req 4.4, 7.3, 7.4, 7.7) ---------- */
+
+describe('selectViewModel: rate wording comes from the time basis', () => {
+  it('demo: shows per-day / per-year / total wording at 25 percent for 7 days', () => {
+    const v = demoVm() as DemoReadyViewModel;
+    const { oil, lng } = v.commodities;
+    if (oil.baseline.status !== 'available' || lng.baseline.status !== 'available') throw new Error('baseline missing');
+    expect(oil.baseline.unit).toBe('demo oil units');
+    expect(lng.baseline.unit).toBe('demo LNG units');
+    expect(oil.baseline.text).toBe('1,000 demo oil units per day');
+    expect(lng.baseline.text).toBe('73,000 demo LNG units per year');
+    expect(oil.baselineDailyFlow.text).toBe('1,000 demo oil units per day');
+    expect(lng.baselineDailyFlow.text).toBe('200 demo LNG units per day');
+    expect(oil.dailyReducedFlow.text).toBe('250 demo oil units per day');
+    expect(lng.dailyReducedFlow.text).toBe('50 demo LNG units per day');
+    expect(oil.cumulativeReducedFlow.text).toBe('1,750 demo oil units');
+    expect(lng.cumulativeReducedFlow.text).toBe('350 demo LNG units');
+    // Structured results keep the engine's unit, unchanged.
+    expect(lng.cumulativeReducedFlow.result).toEqual({ status: 'calculated', value: 350, unit: 'demo LNG units' });
+  });
+
+  it('historical: keeps the observation unit verbatim and adds the rate from its own time basis', () => {
+    const v = hist(curated());
+    const { oil, lng } = v.commodities;
+    if (oil.baseline.status !== 'available' || lng.baseline.status !== 'available') throw new Error('baseline missing');
+    expect(oil.baseline.unit).toBe('test oil unit');
+    expect(oil.baseline.text).toBe('2,000 test oil unit per day');
+    expect(lng.baseline.unit).toBe('test lng unit');
+    expect(lng.baseline.text).toBe('36,500 test lng unit per year');
+    expect(oil.baselineDailyFlow.text).toBe('2,000 test oil unit per day');
+    expect(oil.dailyReducedFlow.text).toBe('500 test oil unit per day');
+    expect(oil.cumulativeReducedFlow.text).toBe('3,500 test oil unit');
+    expect(lng.cumulativeReducedFlow.text.endsWith(' test lng unit')).toBe(true);
+    expect(lng.dailyReducedFlow.text.endsWith(' test lng unit per day')).toBe(true);
+  });
+});
+
+describe('selectViewModel: formulas and assumptions come from the engine', () => {
+  it('passes the engine FORMULAS object (Historical) and a demo copy (demo), with ENGINE_ASSUMPTIONS in both', () => {
+    const h = hist(curated());
+    const d = demoVm() as DemoReadyViewModel;
+    expect(h.formulas).toBe(FORMULAS);
+    expect(d.formulas).not.toBe(FORMULAS);
+    expect(h.assumptions).toEqual([...ENGINE_ASSUMPTIONS]);
+    expect(d.assumptions.slice(0, ENGINE_ASSUMPTIONS.length)).toEqual([...ENGINE_ASSUMPTIONS]);
+    expect(d.assumptions.slice(ENGINE_ASSUMPTIONS.length)).toEqual(demoData.assumptions);
+  });
+});
+
+describe('selectViewModel: demo formula presentation copies', () => {
+  const engineEntries = Object.entries(FORMULAS);
+
+  /** Every label-bearing value anywhere in a view-model. */
+  function collectClassValues(node: unknown, out: unknown[] = []): unknown[] {
+    if (Array.isArray(node)) node.forEach((n) => collectClassValues(n, out));
+    else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        if (k === 'label' || k === 'classLabel' || k === 'resultClassLabel') out.push(v);
+        collectClassValues(v, out);
+      }
+    }
+    return out;
+  }
+
+  it('never carries Historical on demo formula inputs or results (ready and not-ready)', () => {
+    const states: DemoState[] = [READY, IDLE];
+    for (const state of states) {
+      const d = demoVm(state);
+      for (const f of Object.values(d.formulas)) {
+        expect(f.resultClassLabel).not.toBe('Historical');
+        for (const i of f.inputs) expect(i.classLabel).not.toBe('Historical');
+      }
+    }
+    expect(demoVm().formulas.annualToDailyStep.inputs[0].classLabel).toBe(ILLUSTRATIVE_LABEL);
+    expect(demoVm().formulas.scenarioExposureIndex.inputs[0].classLabel).toBe(ILLUSTRATIVE_LABEL);
+  });
+
+  it('keeps the engine object and Historical labels in Historical mode', () => {
+    const h = hist(curated());
+    expect(h.formulas).toBe(FORMULAS);
+    expect(h.formulas.annualToDailyStep.inputs[0].classLabel).toBe('Historical');
+    expect(h.formulas.baselineDailyPassthrough.inputs[0].classLabel).toBe('Historical');
+    expect(h.formulas.scenarioExposureIndex.inputs[0].classLabel).toBe('Historical');
+  });
+
+  it('does not mutate the engine FORMULAS', () => {
+    const snapshot = structuredClone(FORMULAS);
+    demoVm();
+    demoVm(IDLE);
+    expect(FORMULAS).toEqual(snapshot);
+    expect(demoVm().formulas).not.toBe(FORMULAS);
+  });
+
+  it('keeps keys, text, field and term identical to the engine', () => {
+    const d = demoVm().formulas;
+    expect(Object.keys(d)).toEqual(Object.keys(FORMULAS));
+    for (const [key, engine] of engineEntries) {
+      const copy = (d as Record<string, (typeof d)[keyof typeof d]>)[key];
+      expect(copy.text).toBe(engine.text);
+      expect(copy.inputs.map((i) => [i.field, i.term])).toEqual(engine.inputs.map((i) => [i.field, i.term]));
+    }
+  });
+
+  it('preserves Hypothetical and Calculated labels position-for-position and maps only Historical', () => {
+    const d = demoVm().formulas;
+    for (const [key, engine] of engineEntries) {
+      const copy = (d as Record<string, (typeof d)[keyof typeof d]>)[key];
+      const expectLabel = (e: string) => (e === 'Historical' ? ILLUSTRATIVE_LABEL : e);
+      expect(copy.inputs.map((i) => i.classLabel)).toEqual(engine.inputs.map((i) => expectLabel(i.classLabel)));
+      expect(copy.resultClassLabel).toBe(expectLabel(engine.resultClassLabel));
+    }
+  });
+
+  it('uses only Illustrative, Hypothetical and Calculated across the whole demo view-model', () => {
+    for (const state of [READY, IDLE]) {
+      const values = collectClassValues(demoVm(state));
+      expect(values.length).toBeGreaterThan(10);
+      for (const v of values) expect([ILLUSTRATIVE_LABEL, 'Hypothetical', 'Calculated']).toContain(v);
+    }
   });
 });

@@ -27,7 +27,7 @@
       "chokepointId": "demo-chokepoint-hormuz",
       "commodityId": "demo-oil",
       "value": 1000,
-      "unit": "demo oil units per day",
+      "unit": "demo oil units",
       "timeBasis": "per-day",
       "fictionalAssumption": "Fictional round-number flow chosen only to demonstrate the calculation."
     },
@@ -37,7 +37,7 @@
       "chokepointId": "demo-chokepoint-hormuz",
       "commodityId": "demo-lng",
       "value": 73000,
-      "unit": "demo LNG units per year",
+      "unit": "demo LNG units",
       "timeBasis": "per-year",
       "periodDayCount": { "days": 365 },
       "fictionalAssumption": "Fictional yearly flow chosen only to demonstrate the per-year conversion."
