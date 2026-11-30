@@ -389,7 +389,7 @@ Rules that apply to every task:
     - **Validates: Requirements 12.8, 12.9**
     - Prerequisites: 7.1, 4.6.
 
-  - [ ] 7.3 Implement exposure ranking and qualitative filtering
+  - [x] 7.3 Implement exposure ranking and qualitative filtering
     - In `src/domain/ranking.ts`, sort exposure results by descending index then ascending `economyName`, cap at 5, never add entries, and keep Qualitative_Dependencies out of every ranked or chart model.
     - Prerequisites: 4.7.
     - _Requirements: 8.2, 8.3, 11.3, 11.4_

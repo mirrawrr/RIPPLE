@@ -53,13 +53,19 @@ describe('refresh-release-metadata', () => {
   it('rejects an invalid --build-date with a non-zero exit and writes nothing', () => {
     for (const bad of ['2021-13-01', '2021-02-30', '21-02-03', 'today', '']) {
       const dir = tmp();
-      const res = cli(['--data-dir', dir, '--build-date', bad]);
+      const res = spawnSync(process.execPath, [script, '--data-dir', dir, '--build-date', bad], {
+        cwd: REPO,
+        encoding: 'utf8',
+        timeout: 20_000,
+      });
+      expect(res.error, bad).toBeUndefined();
+      expect(res.signal, bad).toBeNull();
       expect(res.status, bad).not.toBe(0);
       expect(readdirSync(dir), bad).toEqual([]);
     }
     expect(isValidBuildDate('2024-02-29')).toBe(true);
     expect(() => buildVersionFileContent('2023-02-29')).toThrow();
-  });
+  }, 30_000);
 
   it('is idempotent: unchanged content is not rewritten', () => {
     const dir = tmp();

@@ -405,6 +405,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1795988842472
       }
+    ],
+    "7.3 Implement exposure ranking and qualitative filtering": [
+      {
+        "executionId": "3b264940-9447-47df-a602-9678dcb581b7",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796042685169
+      },
+      {
+        "executionId": "37896cc0-70a2-466c-8c21-feeffe04407e",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796068228844
+      }
     ]
   }
 }
