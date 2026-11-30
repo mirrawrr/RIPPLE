@@ -429,6 +429,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796068785588
       }
+    ],
+    "7.6 Implement `selectViewModel`": [
+      {
+        "executionId": "7176b51d-c778-4fd4-95f0-0cde00e4531a",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796069298787
+      },
+      {
+        "executionId": "7176b51d-c778-4fd4-95f0-0cde00e4531a",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796071311223
+      }
     ]
   }
 }
