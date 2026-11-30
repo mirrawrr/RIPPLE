@@ -6,12 +6,21 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'npm run build && npm run preview -- --port 4173',
-    url: 'http://localhost:4173',
-    reuseExistingServer: true,
-    // The command builds first, so allow time before the preview server answers.
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --port 4173',
+      url: 'http://localhost:4173',
+      reuseExistingServer: true,
+      // The command builds first, so allow time before the preview server answers.
+      timeout: 180_000,
+    },
+    {
+      // Test-only fixture (ScenarioControls inside the real AppShell); never part of dist/.
+      command: 'npx vite --config tests/e2e-fixtures/controls/vite.config.ts',
+      url: 'http://localhost:4174',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
   use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
 });

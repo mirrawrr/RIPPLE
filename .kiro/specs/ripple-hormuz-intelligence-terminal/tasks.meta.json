@@ -451,6 +451,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796072780334
       }
+    ],
+    "9.1 Implement `ScenarioControls`": [
+      {
+        "executionId": "247b0187-7c2a-4655-881d-f1dfdd7d6baf",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796073039015
+      },
+      {
+        "executionId": "e08326f4-4311-442a-b204-7871219fa63c",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796075711173
+      }
     ]
   }
 }

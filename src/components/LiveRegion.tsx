@@ -10,11 +10,17 @@ const VISUALLY_HIDDEN = {
   border: 0,
 } as const;
 
-/** The one polite live region of the shell (Req 14.8; design: Accessibility). */
-export function LiveRegion({ message }: { message: string }) {
+/**
+ * The one polite live region of the shell (Req 14.8; design: Accessibility). The optional `nonce`
+ * keys the inner text node: a new nonce replaces that node inside the persistent region, so
+ * identical consecutive text is announced again. Without a nonce behaviour is unchanged.
+ */
+export function LiveRegion({ message, nonce }: { message: string; nonce?: number }) {
   return (
     <div aria-live="polite" aria-atomic="true" style={VISUALLY_HIDDEN}>
-      {message}
+      <span key={nonce} data-seq={nonce}>
+        {message}
+      </span>
     </div>
   );
 }

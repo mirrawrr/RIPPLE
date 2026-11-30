@@ -7,6 +7,7 @@ import {
   APP_MODES,
   COMMODITY_SCOPE_ERROR_MESSAGE,
   CONTROL_LABELS,
+  HYPOTHETICAL_REDUCTION_STATEMENT,
   DEFAULT_APP_MODE,
   DEMO_ANNOUNCEMENT_PREFIX,
   DEMO_BANNER_RETURN_LABEL,
@@ -145,6 +146,7 @@ const scanStrings: Record<string, string> = {
   CONTROL_LABEL_MAGNITUDE: CONTROL_LABELS.magnitudePercent,
   CONTROL_LABEL_DURATION: CONTROL_LABELS.durationDays,
   COMMODITY_SCOPE_ERROR_MESSAGE,
+  HYPOTHETICAL_REDUCTION_STATEMENT,
 };
 
 describe('scenario control constants', () => {
@@ -165,6 +167,14 @@ describe('scenario control constants', () => {
     expect(CONTROL_LABELS.commodityScope).toBe('Commodity scope');
     expect(COMMODITY_SCOPE_ERROR_MESSAGE).toBe(
       'Commodity scope must be one of oil, lng or both.',
+    );
+  });
+});
+
+describe('hypothetical-reduction statement (Req 5.8)', () => {
+  it('equals the exact approved text', () => {
+    expect(HYPOTHETICAL_REDUCTION_STATEMENT).toBe(
+      'Disruption magnitude is a hypothetical percentage reduction in baseline transit flow, not a measured reduction in physical capacity. This scenario does not predict any event.',
     );
   });
 });

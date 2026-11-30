@@ -447,7 +447,7 @@ Rules that apply to every task:
     - Prerequisites: 8.1, 5.6.
 
 - [ ] 9. Phase 2 - Scenario Lab, controls and charts
-  - [ ] 9.1 Implement `ScenarioControls`
+  - [x] 9.1 Implement `ScenarioControls`
     - Magnitude and duration text inputs with the exact labels, scope radio group (oil, LNG, both), reset button, "Hypothetical" label beside each control, and the always-visible hypothetical-reduction statement.
     - Invalid input keeps the rejected text visible, retains the last valid value, shows the exact error message, sets `aria-invalid` and `aria-describedby`, announces via the live region, and clears all three on the next valid entry.
     - Prerequisites: 5.5, 5.1, 4.1.

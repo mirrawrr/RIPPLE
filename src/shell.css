@@ -47,3 +47,41 @@ header.header-demo {
   margin: 0 0 0.5rem;
   font-weight: 700;
 }
+
+/* Scenario controls (task 9.1; Req 5, 6, 14). Errors are text plus a border, never colour only. */
+.scenario-controls input[type='text'],
+.scenario-controls button,
+.scenario-controls .scope-option {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.scenario-controls .scope-option {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+}
+
+.scenario-controls input:focus-visible,
+.scenario-controls button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.scenario-controls input[aria-invalid='true'] {
+  border: 2px solid currentColor;
+  outline: 2px dashed currentColor;
+}
+
+.scenario-controls .control-error {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+}
+
+@media (pointer: coarse) {
+  .scenario-controls input[type='text'],
+  .scenario-controls button,
+  .scenario-controls .scope-option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

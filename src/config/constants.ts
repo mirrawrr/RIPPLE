@@ -24,6 +24,10 @@ export const CONTROL_LABELS = {
   commodityScope: 'Commodity scope',
 } as const;
 
+/** Statement shown at all times beside the scenario controls (Req 5.8). */
+export const HYPOTHETICAL_REDUCTION_STATEMENT =
+  'Disruption magnitude is a hypothetical percentage reduction in baseline transit flow, not a measured reduction in physical capacity. This scenario does not predict any event.';
+
 /** Error shown for an invalid Commodity_Scope (Req 6.10). */
 export const COMMODITY_SCOPE_ERROR_MESSAGE = 'Commodity scope must be one of oil, lng or both.';
 

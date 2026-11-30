@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { MODE_ANNOUNCEMENTS } from '../config/constants';
 import { formatAnalysisDate } from '../domain/analysisDate';
@@ -6,6 +6,14 @@ import { titleForMode } from '../domain/documentTitle';
 import { useMode } from '../state/ModeProvider';
 import { useScenarioUrlSync } from '../state/useScenarioUrlSync';
 import { viewById } from '../views/viewConfig';
+import {
+  AnnouncerProvider,
+  INITIAL_ANNOUNCEMENT,
+  announceNext,
+  clearOwn,
+  type Announcer,
+  type AnnouncementState,
+} from './AnnouncerContext';
 import { CorrectionNotice, correctionNoticeText } from './CorrectionNotice';
 import { DemoStatus } from './DemoStatus';
 import { Footer } from './Footer';
@@ -24,20 +32,41 @@ export function AppShell() {
   const { mode, setMode } = useMode();
   const viewId = useCurrentViewId();
   const [analysisDate] = useState(() => formatAnalysisDate(new Date()));
-  const [announcement, setAnnouncement] = useState('');
+  const [{ text: announcement, seq: announcementSeq }, setAnnouncementState] =
+    useState<AnnouncementState>(INITIAL_ANNOUNCEMENT);
+  const announcementRef = useRef<AnnouncementState>(INITIAL_ANNOUNCEMENT);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  /** Every announcement (View, correction, mode, control) gets a new seq. Returns that seq. */
+  const setAnnouncement = useCallback((message: string): number => {
+    announcementRef.current = announceNext(announcementRef.current, message);
+    setAnnouncementState(announcementRef.current);
+    return announcementRef.current.seq;
+  }, []);
+  // Stable sink for descendants (e.g. ScenarioControls) into the same single live region.
+  const announcer = useMemo<Announcer>(
+    () => ({
+      announce: setAnnouncement,
+      clear: (seq) => {
+        const next = clearOwn(announcementRef.current, seq);
+        if (next === announcementRef.current) return;
+        announcementRef.current = next;
+        setAnnouncementState(next);
+      },
+    }),
+    [setAnnouncement],
+  );
 
   // Announce the View name on View change (not on first load).
   const previousView = useRef(viewId);
   useEffect(() => {
     if (viewId !== null && viewId !== previousView.current) setAnnouncement(viewById(viewId).label);
     previousView.current = viewId;
-  }, [viewId]);
+  }, [viewId, setAnnouncement]);
 
   // Announce URL corrections (scenario and mode) through the same single live region (Req 6.10, 22.13).
   useEffect(() => {
     if (corrections.length > 0) setAnnouncement(correctionNoticeText(corrections));
-  }, [corrections]);
+  }, [corrections, setAnnouncement]);
 
   // Demo_Document_Title_Prefix on the document title in demo mode only (Req 22.7).
   useEffect(() => {
@@ -51,7 +80,7 @@ export function AppShell() {
       setMode(next);
       setAnnouncement(MODE_ANNOUNCEMENTS[next]);
     },
-    [setMode],
+    [setMode, setAnnouncement],
   );
   const onToggleMode = useCallback(() => changeMode(mode === 'demo' ? 'historical' : 'demo'), [changeMode, mode]);
   const onReturnToHistorical = useCallback(() => {
@@ -72,10 +101,12 @@ export function AppShell() {
       <main id={MAIN_ID} tabIndex={-1}>
         <CorrectionNotice corrections={corrections} onDismiss={dismiss} />
         <DemoStatus />
-        <Outlet />
+        <AnnouncerProvider value={announcer}>
+          <Outlet />
+        </AnnouncerProvider>
       </main>
       <Footer />
-      <LiveRegion message={announcement} />
+      <LiveRegion message={announcement} nonce={announcementSeq} />
     </>
   );
 }
