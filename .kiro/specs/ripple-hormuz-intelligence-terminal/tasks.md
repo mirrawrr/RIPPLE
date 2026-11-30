@@ -395,7 +395,7 @@ Rules that apply to every task:
     - _Requirements: 8.2, 8.3, 11.3, 11.4_
     - _Design: Correctness Properties 14 and 15_
 
-  - [ ] 7.4 Write property test for ranking order and truncation
+  - [x] 7.4 Write property test for ranking order and truncation
     - **Property 14: Exposure ranking order and truncation**
     - Place in `tests/properties/p14-ranking.test.ts`; at least 100 runs.
     - **Validates: Requirements 8.2, 11.3**
