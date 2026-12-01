@@ -473,7 +473,7 @@ Rules that apply to every task:
     - _Requirements: 5.5, 7.1, 7.6, 7.10, 8.1, 8.2, 8.5, 14.9, 22.6, 22.7, 22.12_
     - _Design: CommodityResultPanel, ScenarioLabView_
 
-  - [ ] 9.5 Write Scenario Lab tests
+  - [x] 9.5 Write Scenario Lab tests
     - Using synthetic fixtures: formulas and labels shown, chart data tables match engine output, no merged commodity text or series, no-economy message, not-calculable state, summary length at most 150 characters, charts update on scenario change. Add demo-branch cases: demo title prefix, labels and markers, announcement prefix and length, and the "Demo data unavailable" state.
     - **Validates: Requirements 7.6, 7.10, 8.1 to 8.8, 14.9, 22.6, 22.7, 22.12**
     - Prerequisites: 9.4.

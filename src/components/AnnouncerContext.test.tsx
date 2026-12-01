@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CONTROL_LABELS } from '../config/constants';
+import { ModeProvider } from '../state/ModeProvider';
 import { ScenarioProvider } from '../state/ScenarioProvider';
 import {
   createInitialScenarioState,
@@ -153,9 +154,11 @@ describe('ScenarioControls wiring', () => {
     const announcer: Announcer = { announce: (m) => (calls.push(m), 1), clear: () => calls.push('clear') };
     renderToString(
       <AnnouncerProvider value={announcer}>
-        <ScenarioProvider>
-          <ScenarioControls />
-        </ScenarioProvider>
+        <ModeProvider>
+          <ScenarioProvider>
+            <ScenarioControls />
+          </ScenarioProvider>
+        </ModeProvider>
       </AnnouncerProvider>,
     );
     expect(calls).toEqual([]);

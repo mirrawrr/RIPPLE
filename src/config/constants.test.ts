@@ -41,6 +41,7 @@ import {
   STALE_THRESHOLD_MONTHS,
   TAGLINE,
   TOP_N_EXPOSURE,
+  COMMODITY_DISPLAY_LABELS,
   SOURCE_UNAVAILABLE_TEXT,
   DATASET_VERSION_UNAVAILABLE_TEXT,
   NO_VERIFIED_COUNTRY_DATA_TEXT,
@@ -167,6 +168,10 @@ describe('scenario control constants', () => {
     expect(CONTROL_LABELS.durationDays).toBe('Hypothetical duration (days)');
     expect(requirements).toContain(CONTROL_LABELS.magnitudePercent);
     expect(requirements).toContain(CONTROL_LABELS.durationDays);
+  });
+
+  it('COMMODITY_DISPLAY_LABELS has the exact approved display text', () => {
+    expect(COMMODITY_DISPLAY_LABELS).toEqual({ oil: 'Crude oil', lng: 'LNG' });
   });
 
   it('commodity scope label and error message equal their literals', () => {

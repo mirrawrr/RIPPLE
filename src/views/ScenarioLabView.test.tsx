@@ -22,6 +22,7 @@ import type { LoadedDataset } from '../data/loader';
 import { DemoDatasetSchema } from '../data/schema';
 import { selectViewModel, type ViewModel } from '../domain/viewModel';
 import type { ActiveScenario } from '../engine/types';
+import { ModeProvider } from '../state/ModeProvider';
 import { ScenarioProvider } from '../state/ScenarioProvider';
 import { ScenarioLabBody } from './ScenarioLabView';
 
@@ -82,9 +83,11 @@ const demo = (state: DemoState = READY, scenario = BOTH) => model('demo', CURATE
 const panel = (vm: ViewModel, id: 'oil' | 'lng') => renderToStaticMarkup(<CommodityResultPanel viewModel={vm} commodityId={id} />);
 const body = (vm: ViewModel) =>
   renderToStaticMarkup(
-    <ScenarioProvider initialScenario={vm.scenario.commodityScope === 'both' ? BOTH : { ...BOTH, commodityScope: vm.scenario.commodityScope }}>
-      <ScenarioLabBody viewModel={vm} />
-    </ScenarioProvider>,
+    <ModeProvider initialMode={vm.mode}>
+      <ScenarioProvider initialScenario={vm.scenario.commodityScope === 'both' ? BOTH : { ...BOTH, commodityScope: vm.scenario.commodityScope }}>
+        <ScenarioLabBody viewModel={vm} />
+      </ScenarioProvider>
+    </ModeProvider>,
   );
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#x27;');
 const count = (s: string, sub: string) => s.split(sub).length - 1;

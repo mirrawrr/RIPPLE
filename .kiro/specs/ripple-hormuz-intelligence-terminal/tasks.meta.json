@@ -487,6 +487,18 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796113876834
       }
+    ],
+    "9.5 Write Scenario Lab tests": [
+      {
+        "executionId": "cbdf4cce-c7e2-4495-9463-4cb448cc068c",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796114035477
+      },
+      {
+        "executionId": "885168f5-1ebf-4128-8eaa-8da9b25d6b28",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796116018576
+      }
     ]
   }
 }

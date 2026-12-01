@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { DEMO_MARKER, type CommodityId } from '../config/constants';
+import { COMMODITY_DISPLAY_LABELS, DEMO_MARKER, type CommodityId } from '../config/constants';
 import type {
   DemoCommodityViewModel,
   DemoInput,
@@ -141,7 +141,7 @@ export function CommodityResultPanel({ viewModel, commodityId }: { viewModel: Vi
 
   return (
     <section className="commodity-panel" aria-labelledby={headingId} data-commodity={commodity.commodityId}>
-      <h2 id={headingId}>{commodity.name}</h2>
+      <h2 id={headingId}>{COMMODITY_DISPLAY_LABELS[commodityId]}</h2>
 
       <h3>Formulas</h3>
       <ul className="formula-list">

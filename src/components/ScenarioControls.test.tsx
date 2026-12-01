@@ -10,6 +10,7 @@ import {
   HYPOTHETICAL_REDUCTION_STATEMENT,
   SCENARIO_DEFAULTS,
 } from '../config/constants';
+import { ModeProvider } from '../state/ModeProvider';
 import { ScenarioProvider } from '../state/ScenarioProvider';
 import {
   createInitialScenarioState,
@@ -39,9 +40,11 @@ const DUR_ERR = `${CONTROL_LABELS.durationDays} must be a whole number from 1 to
 
 describe('ScenarioControls markup', () => {
   const html = renderToString(
-    <ScenarioProvider>
-      <ScenarioControls />
-    </ScenarioProvider>,
+    <ModeProvider>
+      <ScenarioProvider>
+        <ScenarioControls />
+      </ScenarioProvider>
+    </ModeProvider>,
   );
 
   it('renders the exact labels bound to their controls, with defaults 25 / 7 / both', () => {

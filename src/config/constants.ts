@@ -17,6 +17,9 @@ type _ScopesCoverType = CommodityScope extends (typeof COMMODITY_SCOPES)[number]
 const _scopesCoverType: _ScopesCoverType = true;
 void _scopesCoverType;
 
+/** Approved display labels per commodity: scope radios and commodity panel headings. */
+export const COMMODITY_DISPLAY_LABELS = { oil: 'Crude oil', lng: 'LNG' } as const satisfies Record<CommodityId, string>;
+
 /** Control labels, verbatim from Requirement 5 criteria 1 and 2 (plus scope label). */
 export const CONTROL_LABELS = {
   magnitudePercent: 'Hypothetical percentage reduction in baseline transit flow',

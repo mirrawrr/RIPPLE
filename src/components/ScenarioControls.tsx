@@ -1,19 +1,22 @@
 import { useEffect, useId, useRef } from 'react';
 import {
   CLASS_LABELS,
+  COMMODITY_DISPLAY_LABELS,
   COMMODITY_SCOPES,
   CONTROL_LABELS,
   HYPOTHETICAL_REDUCTION_STATEMENT,
   type CommodityScope,
 } from '../config/constants';
 import type { ActiveScenario } from '../engine/types';
+import { useMode } from '../state/ModeProvider';
 import { useScenario } from '../state/ScenarioProvider';
 import type { ScenarioState } from '../state/scenarioReducer';
 import { useAnnounce } from './AnnouncerContext';
 import { ClassLabel } from './display/ClassLabel';
+import { DemoMarker } from './display/DemoMarker';
 
 /** Visible option text per Commodity_Scope value (Req 5.3). Values stay oil | lng | both. */
-const SCOPE_OPTION_TEXT: Record<CommodityScope, string> = { oil: 'Crude oil', lng: 'LNG', both: 'Both' };
+const SCOPE_OPTION_TEXT: Record<CommodityScope, string> = { ...COMMODITY_DISPLAY_LABELS, both: 'Both' };
 
 export interface ScenarioControlsViewProps {
   scenario: ActiveScenario;
@@ -23,6 +26,8 @@ export interface ScenarioControlsViewProps {
   onDuration: (raw: string) => void;
   onScope: (raw: string) => void;
   onReset: () => void;
+  /** Show the Demo_Marker beside each Hypothetical Class_Label (demo mode). Default false. */
+  demoMarker?: boolean;
 }
 
 /**
@@ -65,8 +70,15 @@ export function ScenarioControlsView({
   onDuration,
   onScope,
   onReset,
+  demoMarker = false,
 }: ScenarioControlsViewProps) {
   const uid = useId();
+  const marker = demoMarker ? (
+    <>
+      {' '}
+      <DemoMarker />
+    </>
+  ) : null;
   const numeric = [
     { field: 'magnitudePercent', onChange: onMagnitude },
     { field: 'durationDays', onChange: onDuration },
@@ -86,6 +98,7 @@ export function ScenarioControlsView({
           <div className="scenario-control" key={field}>
             <label htmlFor={inputId}>{CONTROL_LABELS[field]}</label>{' '}
             <ClassLabel kind="historical" label={CLASS_LABELS.hypothetical} />
+            {marker}
             <br />
             <input
               id={inputId}
@@ -123,6 +136,7 @@ export function ScenarioControlsView({
           ))}
         </fieldset>{' '}
         <ClassLabel kind="historical" label={CLASS_LABELS.hypothetical} />
+        {marker}
         {errors.commodityScope !== undefined && (
           <p id={scopeErrorId} className="control-error">
             {errors.commodityScope}
@@ -145,6 +159,7 @@ export function ScenarioControlsView({
 export function ScenarioControls({ onAnnounce }: { onAnnounce?: (message: string) => void }) {
   const { scenario, drafts, errors, setMagnitude, setDuration, setScope, reset } = useScenario();
   const { announce: contextAnnounce, clear: contextClear } = useAnnounce();
+  const { mode } = useMode();
   // Starts at the mount-time errors object so nothing is announced on initial mount (also under StrictMode).
   const previousErrors = useRef(errors);
   // seq of this control's own latest announcement in the shared live region (context path only).
@@ -171,6 +186,7 @@ export function ScenarioControls({ onAnnounce }: { onAnnounce?: (message: string
       onDuration={setDuration}
       onScope={setScope}
       onReset={reset}
+      demoMarker={mode === 'demo'}
     />
   );
 }
