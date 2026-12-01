@@ -77,6 +77,27 @@ export const syntheticEdge = {
   sourceRecordIds: ['test-source-1'],
 };
 
+/** Fake geometry in open water (0,0 region); not a real place. */
+export const syntheticMapFeature = {
+  id: 'test-map-1',
+  name: 'Synthetic Map Feature',
+  featureType: 'Synthetic point',
+  layer: 'export-terminals',
+  geometry: { type: 'Point', coordinates: [10.5, 20.25] },
+  figures: [{ label: 'Synthetic figure', value: 12, unit: 'test-unit', classLabel: 'Historical', sourceRecordIds: ['test-source-1'] }],
+  sourceRecordIds: ['test-source-1'],
+};
+
+export const syntheticLaneFeature = {
+  id: 'test-map-lane',
+  name: 'Synthetic Lane',
+  featureType: 'Synthetic lane',
+  layer: 'shipping-lanes',
+  geometry: { type: 'LineString', coordinates: [[10, 20], [11, 21]] },
+  sourceRecordIds: [],
+  illustrative: true,
+};
+
 export const syntheticDatasetDecl = { id: 'test-dataset', name: 'Synthetic Dataset', description: 'Synthetic.' };
 export const syntheticChokepointDecl = { id: 'test-chokepoint', name: 'Synthetic Chokepoint' };
 export const syntheticCommodityDecl = { id: 'test-commodity-a', name: 'Synthetic Commodity A' };
@@ -95,4 +116,5 @@ export const syntheticDataset = {
   qualitativeDependencies: [syntheticQualitative],
   graphNodes: [syntheticNodeA, syntheticNodeB],
   graphEdges: [syntheticEdge],
+  mapFeatures: [syntheticMapFeature, syntheticLaneFeature],
 };

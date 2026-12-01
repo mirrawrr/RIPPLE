@@ -19,7 +19,7 @@ Rules that apply to every task:
 - **Synthetic data placement.** Synthetic data lives only in `tests/` (fixtures) or in the single, validated `public/data/demo/demo-dataset.json` (Requirement 22). No synthetic value enters any other `public/data/` file, and Historical mode never loads, displays or calculates with demo values.
 - **Continuous requirements.** Requirements 4, 12, 14 and 18 are addressed in every phase for the features that phase delivers: sources, labels, accessibility checks and tests ship with the feature, not after it.
 - **Optional marker.** Only Phase 4 items and truly non-core extras carry `*`. Calculation property tests, data verification, schema tests and accessibility checks are mandatory.
-- **Recorded user decisions.** Licence: MIT. Hosting: Cloudflare Pages (primary). Basemap: MapTiler Cloud is the preferred candidate only, not approved until verified (task 11.3). Sources: the US EIA "World Oil Transit Chokepoints" publication is the primary candidate for historical Hormuz oil and LNG transit figures; IEA and UNCTAD are supplementary candidates for documented dependencies and context. No real-world value is entered until it is individually verified against its source, dated, and checked for reuse permissions. Task 3.1 approved link-only treatment of the EIA transit aggregates: they are not packaged in production datasets, historical baselines show as unavailable with a link to EIA, and IEA and UNCTAD stay excluded from MVP production data.
+- **Recorded user decisions.** Licence: MIT. Hosting: Cloudflare Pages (primary). Basemap: OpenFreeMap (no API key) is selected, verified in task 11.3 and recorded in `docs/map-provider.md`; MapTiler Cloud is no longer the candidate. Sources: the US EIA "World Oil Transit Chokepoints" publication is the primary candidate for historical Hormuz oil and LNG transit figures; IEA and UNCTAD are supplementary candidates for documented dependencies and context. No real-world value is entered until it is individually verified against its source, dated, and checked for reuse permissions. Task 3.1 approved link-only treatment of the EIA transit aggregates: they are not packaged in production datasets, historical baselines show as unavailable with a link to EIA, and IEA and UNCTAD stay excluded from MVP production data.
 - **Commit and deploy continuously.** The repository is public from task 1.4 and the Cloudflare Pages deployment runs from task 5.7. Each milestone and checkpoint ends with a commit and push, and each checkpoint confirms the Cloudflare deployment still works.
 - **No performance claim** appears in the README, UI or submission material until the measurement in task 17.3 is recorded (Requirement 16.6).
 
@@ -82,7 +82,7 @@ Rules that apply to every task:
     - **Validates: Requirements 4.3, 4.11, 4.14, 9.3**
     - Prerequisites: 2.2, 4.6.
 
-  - [ ] 2.4 Write schema and build-pipeline unit tests
+  - [x] 2.4 Write schema and build-pipeline unit tests
     - Cover each violation class: missing field, wrong type, bad date order, future date, unverified status, missing `periodDayCount`, wrong leap-year count, dangling graph edge, unsourced edge, unsupported or missing `schemaVersion`.
     - Add an integration test that runs `validate-dataset.ts` against one known-bad fixture under `tests/fixtures/` and asserts a non-zero exit, the offending record id in the output, and no output directory.
     - **Validates: Requirements 4.3, 4.11, 4.14, 9.3, 17.2, 18.5**
@@ -343,7 +343,7 @@ Rules that apply to every task:
     - **Validates: Requirements 14.1, 14.5, 14.6, 18.6**
     - Prerequisites: 5.5.
 
-  - [-] 5.7 Early Cloudflare Pages deployment checkpoint
+  - [ ] 5.7 Early Cloudflare Pages deployment checkpoint
     - Connect the GitHub repository from 1.4 to Cloudflare Pages (primary host). Record in `docs/deployment.md` the build command (`npm run build`), output directory (`dist`), and Node version (set explicitly, for example through a `NODE_VERSION` variable or `.nvmrc`), and deploy the placeholder shell.
     - SPA behaviour is configured for Cloudflare Pages specifically: rely on the default Pages SPA fallback, which applies when the build output has no top-level `404.html`. The primary build output must contain no top-level `404.html`. Do not add a catch-all `_redirects` rule unless testing on the deployed site shows it is needed. If it is needed, use only the documented `/* /index.html 200` form and record the reason in `docs/deployment.md`.
     - On the deployed URL, verify for each of the four routes (the paths used by the router in 5.5): direct link loads, page refresh keeps the route, and an unknown path shows the Overview with the not-found notice naming the path. Verify that scenario query parameters (`m`, `d`, `c`) survive a refresh and that invalid values are corrected with a notice.
@@ -498,7 +498,7 @@ Rules that apply to every task:
     - _Design: Component responsibilities (EvidencePanel)_
 
 - [ ] 11. Phase 2 - Explore View, map and basemap verification
-  - [ ] 11.1 Extend the schema and validator for map features
+  - [x] 11.1 Extend the schema and validator for map features
     - Add a `MapFeature` schema (id, name, feature type, layer, GeoJSON geometry, optional figures with Class_Label, `sourceRecordIds` that may be empty, `illustrative` flag required for shipping lanes) and a `public/data/map-features.json` loader entry. Extend the validator for referential checks. Update schema tests to cover the new record type.
     - Prerequisites: 2.2, 2.4.
     - _Requirements: 3.3, 3.5, 3.6, 4.3, 17.1_
@@ -512,16 +512,16 @@ Rules that apply to every task:
     - _Requirements: 3.3, 3.5, 3.6, 3.7, 4.2, 4.9_
     - _Design: MapComponent, Error Handling (map feature without Source_Record)_
 
-  - [ ] 11.3 Select and verify the basemap provider (mandatory)
-    - MapTiler Cloud, with a suitable dark map style, is the preferred candidate. It is not approved until the developer has verified and recorded in `docs/map-provider.md` (using the completion checklist): free-tier conditions, required attribution, API-key restrictions (domain or HTTP referrer restriction, and the fact that a key in a static client is public), usage limits, and suitability for a public non-commercial hackathon demo. If any check fails, evaluate other providers against the six criteria in the design.
-    - Record the choice, style URL, date the terms were read and the clause quoted or linked. Create `src/config/basemap.ts` (style URL, attribution, timeout) so the provider stays configurable. The API key comes from a build-time environment variable and is restricted to the deployed Cloudflare Pages origin and local development origin.
+  - [x] 11.3 Select and verify the basemap provider (mandatory)
+    - OpenFreeMap (public instance, dark style, no API key) is the selected candidate, replacing MapTiler Cloud. It is not approved until the developer has verified and recorded in `docs/map-provider.md` (using the completion checklist): terms of use, required attribution, usage limits and request restrictions, HTTPS and CORS, availability, the style licence, and suitability for a public non-commercial hackathon demo. If any check fails, evaluate other providers against the six criteria in the design.
+    - Record the choice, style URL, date the terms were read and the clause quoted or linked. Create `src/config/basemap.ts` (style URL, attribution, timeout) so the provider stays configurable. API key handling: not applicable, because OpenFreeMap needs no key (recorded in `docs/map-provider.md`).
     - No public demonstration tile server is assumed to permit production use.
     - Acceptance: every checklist item except the deployed-origin check and blocked-tiles test is ticked (those two are ticked in 13.3 and 20.2).
     - Prerequisites: 1.1.
     - _Requirements: 3.1, 3.9, 16.3_
     - _Design: Basemap provider selection and map completion gate_
 
-  - [ ] 11.4 Implement `MapComponent`
+  - [-] 11.4 Implement `MapComponent`
     - MapLibre map with an initial view containing the corridor, zoom limited to 5 to 12, mouse, touch and keyboard pan and zoom, four layer toggles, feature selection, and the "Illustrative route, not live vessel position" label while lanes are visible. Single Tab stop with Tab or Escape exit. Tile error or missing WebGL shows a notice naming which failed, keeps layers on a plain background when WebGL exists, and keeps the text alternative visible. Loads only bundled geometry and the basemap.
     - Prerequisites: 11.3, 11.1.
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.9, 14.11_
@@ -608,7 +608,7 @@ Rules that apply to every task:
 
 - [ ] 16. Phase 3 - Visual design, responsive layout and accessibility audit
   - [ ] 16.1 Implement the dark terminal theme
-    - CSS tokens: background at or below 0.05 relative luminance, amber and cyan as the only accents, 16 px or larger body text with 1.4 or more line height, 2 px or thicker focus ring at 3:1 contrast, a single `prefers-reduced-motion` gate for non-essential animation. Original identity (no Bloomberg or film branding).
+    - CSS tokens: background at or below 0.05 relative luminance, the approved palette of Requirement 13 criterion 1 (Obsidian, Deep blue, Ice white, Signal blue, with Orbital, Earth, Economic and Alert used only for their semantic meanings and never as the sole carrier of meaning), 16 px or larger body text with 1.4 or more line height, 2 px or thicker focus ring at 3:1 contrast, a single `prefers-reduced-motion` gate for non-essential animation. Original identity (no Bloomberg or film branding).
     - Prerequisites: 13.1, 13.2.
     - _Requirements: 13.1 to 13.5, 14.2, 14.4_
     - _Design: Accessibility (color, contrast, motion)_
@@ -710,7 +710,7 @@ Rules that apply to every task:
     - _Design: Static Deployment and Routing_
 
   - [ ] 20.2 Prepare the public demo
-    - The Cloudflare Pages deployment from 5.7 is already running. Developer confirms the latest commit is deployed, opens the public URL in a clean browser profile, verifies direct links, refresh, dataset loading, tile loading, API-key origin restriction and attribution from the deployed origin, ticks the deployed-origin item in `docs/map-provider.md`, adds the URL to the README, and writes `docs/demo-script.md` for the five-step journey.
+    - The Cloudflare Pages deployment from 5.7 is already running. Developer confirms the latest commit is deployed, opens the public URL in a clean browser profile, verifies direct links, refresh, dataset loading, tile, style, glyph and sprite loading with CORS, and attribution from the deployed origin (no API key is used), ticks the deployed-origin item in `docs/map-provider.md`, adds the URL to the README, and writes `docs/demo-script.md` for the five-step journey.
     - Prerequisites: 20.1, 17.1.
     - _Requirements: 16.2, 16.3, 19.3_
     - _Design: Static Deployment and Routing, Basemap provider selection and map completion gate_

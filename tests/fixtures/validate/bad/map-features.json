@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bad-map-dangling",
+    "name": "Synthetic",
+    "featureType": "Synthetic point",
+    "layer": "export-terminals",
+    "geometry": { "type": "Point", "coordinates": [10.5, 20.25] },
+    "sourceRecordIds": ["bad-missing-source"]
+  }
+]

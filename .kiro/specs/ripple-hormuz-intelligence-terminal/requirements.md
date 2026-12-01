@@ -2,7 +2,7 @@
 
 ## Introduction
 
-RIPPLE ("One event. A thousand consequences.") is an interactive geopolitical intelligence and scenario-analysis web application built for the Kiroween 2026 Frankenstein hackathon. The long-term vision is a global platform that combines geospatial visualisation, international trade data, dependency analysis, and evidence-based research. The hackathon MVP covers only the Strait of Hormuz, crude oil (including petroleum liquids), and LNG.
+RIPPLE ("One event. A thousand consequences.") is an interactive geopolitical intelligence and scenario-analysis web application built for the Kiroween 2026 Frankenstein hackathon. The long-term vision is a global platform that combines geospatial visualisation, international trade data, dependency analysis, and evidence-based research. RIPPLE's overarching vision is "Understand an interconnected universe." The hackathon MVP covers only the Strait of Hormuz, crude oil (including petroleum liquids), and LNG, and keeps "One event. A thousand consequences." as the narrative tagline of this Hormuz case study.
 
 The MVP lets a user explore the strait on a map, review dated historical oil and LNG transit figures, set a hypothetical percentage reduction in baseline transit flow for a hypothetical duration, see transparent deterministic calculations computed separately for each commodity in its own unit, and inspect the evidence behind every figure. The visual direction is an immersive, credible, premium dark geopolitical intelligence terminal with interactive maritime geography, trade relationships, and transparent scenario analysis, using an original identity. The application uses a curated, verified, static dataset. It contains no live shipping data, no predictions, no economic losses, and no forecasts.
 
@@ -334,11 +334,11 @@ The four-View workflow (Overview, Explore, Scenario Lab, Intelligence Brief) is 
 
 #### Acceptance Criteria
 
-1. THE Terminal SHALL render every View with a dark background whose relative luminance is 0.05 or lower, and SHALL use amber and cyan as the only two accent hues.
+1. THE Terminal SHALL render every View with a dark background whose relative luminance is 0.05 or lower, and SHALL use this approved palette: Obsidian `#0B111B` (relative luminance 0.0055) as the page background, Deep blue `#182B40` (relative luminance 0.0229) for surfaces, Ice white `#E4EDF7` for text, and Signal blue `#789FBE` for primary interactions. THE Terminal SHALL use the four remaining palette colours only for these semantic meanings: Earth `#87BBA5` for geography, land, and maritime context; Economic `#D0B17B` for economic and commodity flow; Orbital `#B1A3DF`, reserved for a future orbital or space domain; and Alert `#D28C86` for warnings, errors, and demo-data notices. THE Terminal SHALL NOT use a semantic colour as the only carrier of meaning, and SHALL NOT use the semantic colours as general interface accents.
 2. THE Terminal SHALL render body text at a font size of 16 px or larger and a line height of 1.4 or more times the font size.
 3. THE Terminal SHALL use an original visual identity and SHALL NOT reproduce the interface layout, logos, or branding of Bloomberg Terminal or of fictional film or game interfaces.
 4. WHERE the user's system requests reduced motion, THE Terminal SHALL disable all animation that is not essential to conveying a state change.
-5. THE Terminal SHALL present the visual direction of an immersive, credible, premium dark geopolitical intelligence terminal, with an obsidian background, restrained amber and cyan accents, readable typography, interactive maritime geography, trade relationships, and transparent scenario analysis.
+5. THE Terminal SHALL present the visual direction of an immersive, credible, premium dark geopolitical intelligence terminal, with an Obsidian background, Deep blue surfaces, Ice white text, Signal blue interactions, restrained semantic colours as defined in criterion 1, readable typography, interactive maritime geography, trade relationships, and transparent scenario analysis.
 
 ### Requirement 14: Accessibility
 
@@ -384,7 +384,7 @@ The four-View workflow (Overview, Explore, Scenario Lab, Intelligence Brief) is 
 
 1. THE Terminal SHALL be a client-side single-page application built with React and TypeScript, and SHALL use MapLibre GL JS for mapping.
 2. THE Terminal SHALL bundle the Curated_Dataset as static files served from the same origin as the Terminal, SHALL require no application backend, and SHALL build into static files that need no server-side code execution.
-3. THE Terminal SHALL send no runtime requests to any third-party API, and SHALL send requests to external origins only to retrieve basemap tiles.
+3. THE Terminal SHALL send no runtime requests to any third-party API, and SHALL send requests to external origins only to the origin of the approved basemap provider (OpenFreeMap, `https://tiles.openfreemap.org`) to retrieve the basemap style, tiles, glyphs, and sprites. THE Terminal SHALL use no API key or account for those requests, SHALL send no user data in them beyond what a standard HTTP request carries, and SHALL remain usable through the fallback of Requirement 3 criterion 9 WHEN those requests fail.
 4. THE project SHALL define these Performance_Targets, to be measured: view navigation completes within 300 ms; Scenario_Engine recalculation completes within 50 ms at the 95th percentile over 100 consecutive changes; and the Overview content displays within 4 seconds on a simulated mid-range mobile device (4x CPU throttling) over a simulated 4G connection (9 Mbps download, 170 ms round-trip latency) with an empty cache.
 5. THE project SHALL record the measured result of each Performance_Target in the repository, with the measurement method, the device or environment, and the measurement date.
 6. THE project SHALL NOT state in the README, the UI, or the submission materials that any Performance_Target is achieved until criterion 5 is satisfied for that target.
@@ -500,3 +500,10 @@ The four-View workflow (Overview, Explore, Scenario Lab, Intelligence Brief) is 
 14. WHILE Illustrative_Demo_Mode is active, THE Evidence_Panel SHALL, for a Demo_Dataset item, display the Demo_Data_Notice, the Demo_No_Source_Text in place of Source_Records, the fictional assumptions of the item, and every limitation of Requirement 10 criterion 8 plus "synthetic data" and "fictional economies", and SHALL NOT display a Verification_Status, licence, attribution, source link, or Observation_Age for that item.
 15. WHILE Illustrative_Demo_Mode is active, THE Intelligence_Brief SHALL begin with the Demo_Brief_Header, end with the Demo_Brief_Footer, display the Demo_Banner and the labelling of criteria 6 and 7, present the statement "No qualitative dependencies are defined in the demo data." in place of the Qualitative_Label section, and, WHERE print output or a copy-link control is provided, SHALL carry the header, footer, and `mode=demo` into that output.
 16. WHILE Illustrative_Demo_Mode is active, THE Terminal SHALL apply the content boundaries of Requirement 12 criteria 2, 4, 5, and 6 to every demo text and figure, and THE Explore View SHALL display the Demo_Banner, keep the map geometry, layers, feature detail cards, and Source_Records unchanged, display no Demo_Dataset value, Illustrative_Label, or Demo_Marker on the map or on a feature detail card, and state no dependency of any real economy or flow on any demo value.
+
+## Amendment log
+
+- **2026-12-02, approved by the user (during task 11.3).**
+  - Basemap: OpenFreeMap replaces MapTiler Cloud as the selected basemap provider. Requirement 16 criterion 3 now names the approved provider origin and states no key, no user data beyond standard HTTP, and fallback on failure.
+  - Visual identity: Requirement 13 criterion 1 and criterion 5 now use the approved palette (Obsidian, Deep blue, Ice white, Signal blue, and semantic Orbital, Earth, Economic, Alert) in place of amber and cyan.
+  - Product vision: the Introduction adds "Understand an interconnected universe." as the overarching vision and keeps "One event. A thousand consequences." as the Hormuz narrative tagline. Requirement 2 criterion 1 and the `TAGLINE` constant are unchanged.

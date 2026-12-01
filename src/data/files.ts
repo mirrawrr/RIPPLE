@@ -16,6 +16,7 @@ import {
   GraphEdgeSchema,
   GraphNodeSchema,
   HistoricalObservationSchema,
+  MapFeatureSchema,
   QualitativeDependencySchema,
   SourceRecordSchema,
 } from './schema.ts';
@@ -50,4 +51,5 @@ export const COLLECTION_SPECS: readonly CollectionSpec[] = [
   { key: 'qualitativeDependencies', file: 'qualitative-dependencies.json', schema: QualitativeDependencySchema },
   { key: 'graphNodes', file: 'graph-nodes.json', schema: GraphNodeSchema },
   { key: 'graphEdges', file: 'graph-edges.json', schema: GraphEdgeSchema },
+  { key: 'mapFeatures', file: 'map-features.json', schema: MapFeatureSchema },
 ];

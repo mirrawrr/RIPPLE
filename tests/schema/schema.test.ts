@@ -10,6 +10,8 @@ import {
   GraphEdgeSchema,
   GraphNodeSchema,
   HistoricalObservationSchema,
+  MAP_LAYERS,
+  MapFeatureSchema,
   QualitativeDependencySchema,
   SchemaVersionFileSchema,
   SourceRecordSchema,
@@ -25,6 +27,8 @@ import {
   syntheticEconomyDecl,
   syntheticDataset,
   syntheticEdge,
+  syntheticLaneFeature,
+  syntheticMapFeature,
   syntheticNodeA,
   syntheticObservationPerDay,
   syntheticObservationPerYear,
@@ -58,6 +62,8 @@ describe('valid synthetic fixtures', () => {
     accepts(QualitativeDependencySchema, syntheticQualitative);
     accepts(GraphNodeSchema, syntheticNodeA);
     accepts(GraphEdgeSchema, syntheticEdge);
+    accepts(MapFeatureSchema, syntheticMapFeature);
+    accepts(MapFeatureSchema, syntheticLaneFeature);
     accepts(CuratedDatasetSchema, syntheticDataset);
     accepts(SchemaVersionFileSchema, { schemaVersion: 'test-1', buildDate: '2020-03-01' });
   });
@@ -75,6 +81,7 @@ describe('required fields', () => {
   describe('QualitativeDependency', () => missingFieldCases(QualitativeDependencySchema, syntheticQualitative));
   describe('GraphNode', () => missingFieldCases(GraphNodeSchema, syntheticNodeA));
   describe('GraphEdge', () => missingFieldCases(GraphEdgeSchema, syntheticEdge));
+  describe('MapFeature', () => missingFieldCases(MapFeatureSchema, syntheticMapFeature, ['figures', 'illustrative']));
   describe('Dataset', () => missingFieldCases(CuratedDatasetSchema, syntheticDataset));
   describe('version file', () =>
     missingFieldCases(SchemaVersionFileSchema, { schemaVersion: 'test-1', buildDate: '2020-03-01' }));
@@ -192,6 +199,100 @@ describe('strict QualitativeDependency (acceptance)', () => {
 
   it('rejects any unknown key', () => {
     rejects(QualitativeDependencySchema, { ...syntheticQualitative, note: 'x' });
+  });
+});
+
+describe('MapFeature (Req 3.3, 3.5, 3.6, 4.3)', () => {
+  const ring = [[0, 0], [1, 0], [1, 1], [0, 0]];
+  const geometries: Record<string, unknown> = {
+    Point: { type: 'Point', coordinates: [-180, 90] },
+    LineString: { type: 'LineString', coordinates: [[0, 0], [1, 1]] },
+    MultiLineString: { type: 'MultiLineString', coordinates: [[[0, 0], [1, 1]], [[2, 2], [3, 3]]] },
+    Polygon: { type: 'Polygon', coordinates: [ring] },
+    MultiPolygon: { type: 'MultiPolygon', coordinates: [[ring], [ring]] },
+  };
+  const withGeometry = (geometry: unknown) => ({ ...syntheticMapFeature, geometry });
+
+  it('has exactly the four Req 3.3 layers, and each is accepted', () => {
+    expect([...MAP_LAYERS]).toEqual(['transit-corridor', 'coastlines-states', 'export-terminals', 'shipping-lanes']);
+    for (const layer of MAP_LAYERS) {
+      accepts(MapFeatureSchema, { ...syntheticMapFeature, layer, illustrative: true });
+    }
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, layer: 'live-vessels' });
+  });
+
+  it('accepts each supported geometry type', () => {
+    for (const g of Object.values(geometries)) accepts(MapFeatureSchema, withGeometry(g));
+  });
+
+  it('rejects unsupported or malformed geometry', () => {
+    const bad: unknown[] = [
+      { type: 'MultiPoint', coordinates: [[0, 0]] },
+      { type: 'GeometryCollection', geometries: [] },
+      { type: 'Point', coordinates: [181, 0] },
+      { type: 'Point', coordinates: [-180.1, 0] },
+      { type: 'Point', coordinates: [0, 90.1] },
+      { type: 'Point', coordinates: [0, -91] },
+      { type: 'Point', coordinates: [0, Number.NaN] },
+      { type: 'Point', coordinates: [Infinity, 0] },
+      { type: 'Point', coordinates: [0] },
+      { type: 'Point', coordinates: [0, 0, 5] },
+      { type: 'Point', coordinates: ['0', '0'] },
+      { type: 'Point', coordinates: [0, 0], bbox: [0, 0, 0, 0] },
+      { type: 'LineString', coordinates: [[0, 0]] },
+      { type: 'MultiLineString', coordinates: [] },
+      { type: 'Polygon', coordinates: [] },
+      { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1]]] },
+      { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] },
+      { type: 'MultiPolygon', coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 1]]]] },
+      { type: 'MultiPolygon', coordinates: [] },
+      { coordinates: [0, 0] },
+    ];
+    for (const g of bad) rejects(MapFeatureSchema, withGeometry(g));
+  });
+
+  it('requires illustrative: true on the shipping-lanes layer only', () => {
+    accepts(MapFeatureSchema, syntheticLaneFeature);
+    const { illustrative: _omit, ...missing } = syntheticLaneFeature;
+    void _omit;
+    rejects(MapFeatureSchema, missing);
+    rejects(MapFeatureSchema, { ...syntheticLaneFeature, illustrative: false });
+    accepts(MapFeatureSchema, { ...syntheticMapFeature, illustrative: false });
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, illustrative: 'yes' });
+    const issue = MapFeatureSchema.safeParse({ ...syntheticLaneFeature, illustrative: false }).error?.issues[0];
+    expect(issue?.path).toEqual(['illustrative']);
+  });
+
+  it('allows empty sourceRecordIds and omitted figures, but requires the sourceRecordIds key', () => {
+    accepts(MapFeatureSchema, { ...syntheticMapFeature, sourceRecordIds: [], figures: undefined });
+    const { sourceRecordIds: _omit, ...missing } = syntheticMapFeature;
+    void _omit;
+    rejects(MapFeatureSchema, missing);
+  });
+
+  it('validates figures: Historical label only, units, finite value, at least one source', () => {
+    const fig = syntheticMapFeature.figures[0];
+    const withFigure = (f: unknown) => ({ ...syntheticMapFeature, figures: [f] });
+    accepts(MapFeatureSchema, withFigure(fig));
+    for (const classLabel of ['Hypothetical', 'Calculated', 'Illustrative', 'historical', '']) {
+      rejects(MapFeatureSchema, withFigure({ ...fig, classLabel }));
+    }
+    for (const key of Object.keys(fig)) {
+      const copy: Rec = { ...fig };
+      delete copy[key];
+      rejects(MapFeatureSchema, withFigure(copy));
+    }
+    rejects(MapFeatureSchema, withFigure({ ...fig, value: Number.NaN }));
+    rejects(MapFeatureSchema, withFigure({ ...fig, sourceRecordIds: [] }));
+    rejects(MapFeatureSchema, withFigure({ ...fig, extra: 1 }));
+  });
+
+  it('rejects unknown keys, a synthetic key, a bad id and blank text', () => {
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, extra: 1 });
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, synthetic: true });
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, id: 'has space' });
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, name: '  ' });
+    rejects(MapFeatureSchema, { ...syntheticMapFeature, featureType: '' });
   });
 });
 

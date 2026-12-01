@@ -12,7 +12,7 @@
  */
 import { z } from 'zod';
 // Explicit .ts extension: scripts/validate-dataset.ts loads this file under Node's type stripping.
-import { DEMO_DATA_NOTICE, DEMO_DATASET_KIND } from '../config/constants.ts';
+import { CLASS_LABELS, DEMO_DATA_NOTICE, DEMO_DATASET_KIND } from '../config/constants.ts';
 
 /* ---------- Primitives ---------- */
 
@@ -43,6 +43,7 @@ export const EconomyIdSchema = idString.brand<'EconomyId'>();
 export const SourceRecordIdSchema = idString.brand<'SourceRecordId'>();
 export const GraphNodeIdSchema = idString.brand<'GraphNodeId'>();
 export const GraphEdgeIdSchema = idString.brand<'GraphEdgeId'>();
+export const MapFeatureIdSchema = idString.brand<'MapFeatureId'>();
 
 /** Dataset-level ids. Distinct from the engine-facing `CommodityId` literal union in src/config/constants.ts. */
 export type DatasetId = z.infer<typeof DatasetIdSchema>;
@@ -52,6 +53,7 @@ export type EconomyId = z.infer<typeof EconomyIdSchema>;
 export type SourceRecordId = z.infer<typeof SourceRecordIdSchema>;
 export type GraphNodeId = z.infer<typeof GraphNodeIdSchema>;
 export type GraphEdgeId = z.infer<typeof GraphEdgeIdSchema>;
+export type MapFeatureId = z.infer<typeof MapFeatureIdSchema>;
 
 /* ---------- Shared shapes ---------- */
 
@@ -220,6 +222,88 @@ export const GraphEdgeSchema = z.strictObject({
 });
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 
+/* ---------- MapFeature (Req 3.3, 3.5, 3.6, 4.3, 17.1) ---------- */
+
+/*
+ * Curated map features for the Explore View. Geometry is minimal GeoJSON (RFC 7946 shapes), checked
+ * here without a GIS library: positions are [longitude, latitude] with finite, in-range numbers;
+ * polygon rings are closed. The map is Curated-only: a feature carries no `synthetic` key and no
+ * demo value (Req 22.16); that is enforced by the strict schema plus build checks D1/D5.
+ */
+
+/** The four map layers of Req 3.3. Stable ids; display names belong to the UI. */
+export const MapLayerSchema = z.enum(['transit-corridor', 'coastlines-states', 'export-terminals', 'shipping-lanes']);
+export type MapLayer = z.infer<typeof MapLayerSchema>;
+export const MAP_LAYERS = MapLayerSchema.options;
+/** The layer whose features must be flagged illustrative (Req 3.6). */
+export const ILLUSTRATIVE_MAP_LAYER = 'shipping-lanes' as const satisfies MapLayer;
+
+/** GeoJSON position: [longitude, latitude]. No altitude. */
+export const MapPositionSchema = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
+export type MapPosition = z.infer<typeof MapPositionSchema>;
+
+const lineCoordinates = z.array(MapPositionSchema).min(2, 'a line needs at least 2 positions');
+
+const linearRing = z
+  .array(MapPositionSchema)
+  .min(4, 'a polygon ring needs at least 4 positions')
+  .refine(
+    (ring) => {
+      const first = ring[0];
+      const last = ring[ring.length - 1];
+      return first[0] === last[0] && first[1] === last[1];
+    },
+    { message: 'a polygon ring must be closed (first and last position equal)' },
+  );
+
+const polygonCoordinates = z.array(linearRing).min(1, 'a polygon needs at least one ring');
+
+export const MapGeometrySchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('Point'), coordinates: MapPositionSchema }),
+  z.strictObject({ type: z.literal('LineString'), coordinates: lineCoordinates }),
+  z.strictObject({ type: z.literal('MultiLineString'), coordinates: z.array(lineCoordinates).min(1) }),
+  z.strictObject({ type: z.literal('Polygon'), coordinates: polygonCoordinates }),
+  z.strictObject({ type: z.literal('MultiPolygon'), coordinates: z.array(polygonCoordinates).min(1) }),
+]);
+export type MapGeometry = z.infer<typeof MapGeometrySchema>;
+
+/**
+ * A figure shown on a feature detail card (Req 3.4). Curated figures are Historical and each cites at
+ * least one source; the build requires those sources to exist and be verified (Req 4.3).
+ */
+export const MapFigureSchema = z.strictObject({
+  label: nonEmptyText,
+  value: z.number(),
+  unit: nonEmptyText,
+  classLabel: z.literal(CLASS_LABELS.historical),
+  sourceRecordIds,
+});
+export type MapFigure = z.infer<typeof MapFigureSchema>;
+
+export const MapFeatureSchema = z
+  .strictObject({
+    id: MapFeatureIdSchema,
+    name: nonEmptyText,
+    featureType: nonEmptyText,
+    layer: MapLayerSchema,
+    geometry: MapGeometrySchema,
+    figures: z.array(MapFigureSchema).optional(),
+    // May be empty: the UI then shows the "no Source_Records available" notice (Req 3.5).
+    sourceRecordIds: z.array(SourceRecordIdSchema),
+    // Required (true) on the shipping-lanes layer (Req 3.6); optional elsewhere.
+    illustrative: z.boolean().optional(),
+  })
+  .superRefine((f, ctx) => {
+    if (f.layer === ILLUSTRATIVE_MAP_LAYER && f.illustrative !== true) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['illustrative'],
+        message: `illustrative must be true for a ${ILLUSTRATIVE_MAP_LAYER} feature`,
+      });
+    }
+  });
+export type MapFeature = z.infer<typeof MapFeatureSchema>;
+
 /* ---------- Declarations (stable ids that records reference; Task 2.2 resolves them) ---------- */
 
 export const DatasetDeclarationSchema = z.strictObject({
@@ -272,6 +356,7 @@ export const CuratedDatasetSchema = z.strictObject({
   qualitativeDependencies: z.array(QualitativeDependencySchema),
   graphNodes: z.array(GraphNodeSchema),
   graphEdges: z.array(GraphEdgeSchema),
+  mapFeatures: z.array(MapFeatureSchema),
 });
 export type CuratedDataset = z.infer<typeof CuratedDatasetSchema>;
 

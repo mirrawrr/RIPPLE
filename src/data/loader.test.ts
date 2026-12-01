@@ -150,6 +150,55 @@ describe('loadCuratedDataset', () => {
     expect(b.sourceUnavailableObservations).toHaveLength(2);
   });
 
+  describe('map-features.json', () => {
+    const FILE = 'map-features.json';
+    const feature = {
+      id: 'test-map-1',
+      name: 'Synthetic Map Feature',
+      featureType: 'Synthetic point',
+      layer: 'export-terminals',
+      geometry: { type: 'Point', coordinates: [10.5, 20.25] },
+      sourceRecordIds: [],
+    };
+    const lane = { ...feature, id: 'test-map-lane', layer: 'shipping-lanes', illustrative: true };
+
+    it('a 404 or SPA fallback is absent: empty mapFeatures, no error', async () => {
+      const spa: Behaviour = () => resp(200, 'text/html', INDEX_HTML);
+      for (const behaviour of ['missing', spa] as Behaviour[]) {
+        const { result } = await run({ [FILE]: behaviour });
+        expect(result.status).toBe('ready');
+        expect(result.fileErrors).toEqual([]);
+        expect(result.files[FILE].status).toBe('absent');
+        expect(result.dataset.mapFeatures).toEqual([]);
+      }
+    });
+
+    it('a present valid file is parsed into dataset.mapFeatures', async () => {
+      const { result } = await run({ [FILE]: [feature, lane] });
+      expect(result.status).toBe('ready');
+      expect(result.fileErrors).toEqual([]);
+      expect(result.files[FILE].status).toBe('loaded');
+      expect(result.dataset.mapFeatures.map((f) => f.id)).toEqual(['test-map-1', 'test-map-lane']);
+      expect(result.dataset.mapFeatures[1].illustrative).toBe(true);
+    });
+
+    it('an invalid record is excluded and named by file, id and field; other files stay available', async () => {
+      const { result } = await run({ [FILE]: [feature, { ...lane, illustrative: false }] });
+      expect(result.status).toBe('partial');
+      expect(result.fileErrors).toHaveLength(1);
+      expect(result.fileErrors[0]).toMatchObject({ file: FILE, recordId: 'test-map-lane', field: 'illustrative' });
+      expect(result.dataset.mapFeatures.map((f) => f.id)).toEqual(['test-map-1']);
+      expect(result.dataset.historicalObservations).toHaveLength(2);
+    });
+
+    it('a failing file is named and leaves mapFeatures empty', async () => {
+      const { result } = await run({ [FILE]: 'http500' });
+      expect(result.fileErrors).toHaveLength(1);
+      expect(result.fileErrors[0].message).toContain(FILE);
+      expect(result.dataset.mapFeatures).toEqual([]);
+    });
+  });
+
   it('reports "Dataset version unavailable" for a missing, failing or invalid version file, never inventing one', async () => {
     for (const behaviour of ['missing', 'http500', 'badjson', { schemaVersion: '1' }, { schemaVersion: '1', buildDate: '2020-13-45' }] as Behaviour[]) {
       const { result } = await run({ [VERSION_FILE]: behaviour });
@@ -315,6 +364,7 @@ describe('file layout shared with the build validator', () => {
       'qualitative-dependencies.json',
       'graph-nodes.json',
       'graph-edges.json',
+      'map-features.json',
     ]);
   });
 });

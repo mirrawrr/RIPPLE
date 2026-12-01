@@ -525,6 +525,59 @@
         "executionId": "4560e96f-32ae-45bf-859b-7bb4f2b6b254",
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796158185467
+      },
+      {
+        "executionId": "c3f5e070-2dfb-4d96-ba4a-108aec7cc818",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796161248096
+      }
+    ],
+    "11.3 Select and verify the basemap provider (mandatory)": [
+      {
+        "executionId": "c3f5e070-2dfb-4d96-ba4a-108aec7cc818",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796161248284
+      },
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796162146147
+      },
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796162550590
+      }
+    ],
+    "2.4 Write schema and build-pipeline unit tests": [
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796162146435
+      },
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796162550824
+      }
+    ],
+    "11.1 Extend the schema and validator for map features": [
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796162550984
+      },
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796163231816
+      }
+    ],
+    "11.4 Implement `MapComponent`": [
+      {
+        "executionId": "838ec963-6298-404e-9ad5-989026810762",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796163232077
       }
     ]
   }

@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   COLLECTION_SPECS,
   SUPPORTED_SCHEMA_VERSIONS,
+  checkCuratedClean,
   crossCheckDataset,
   formatViolation,
   parseArgs,
@@ -24,6 +25,8 @@ import {
   syntheticChokepointDecl,
   syntheticDataset,
   syntheticEdge,
+  syntheticLaneFeature,
+  syntheticMapFeature,
   syntheticObservationPerYear,
   syntheticQualitative,
   syntheticShare,
@@ -195,6 +198,80 @@ describe('validateRawDataset', () => {
     expect(
       formatViolation({ file: 'graph-edges.json', collection: 'graphEdges', recordId: 'test-edge-1', field: 'targetNodeId', message: 'm' }),
     ).toBe('graph-edges.json:graphEdges:test-edge-1:targetNodeId: m');
+  });
+});
+
+describe('map features (Task 11.1)', () => {
+  const FILE = 'map-features.json';
+  const unverified = { ...syntheticSourceRecord, id: 'test-source-u', verificationStatus: 'unverified' };
+
+  it('passes a feature with no sources, and an absent map-features.json', () => {
+    expect(run(goodRaw({ mapFeatures: [{ ...syntheticLaneFeature, sourceRecordIds: [] }] }))).toEqual([]);
+    const collections = goodRaw().collections;
+    delete collections.mapFeatures;
+    expect(validateRawDataset({ version: goodRaw().version, collections }).violations).toEqual([]);
+  });
+
+  it('reports a dangling source on the feature', () => {
+    const vs = run(goodRaw({ mapFeatures: [{ ...syntheticMapFeature, sourceRecordIds: ['test-missing'] }] }));
+    expect(has(vs, { file: FILE, collection: 'mapFeatures', recordId: 'test-map-1', field: 'sourceRecordIds', messageIncludes: 'does not exist' })).toBe(true);
+  });
+
+  it('reports a dangling source on a figure, naming the figure field', () => {
+    const figure = { ...syntheticMapFeature.figures[0], sourceRecordIds: ['test-missing'] };
+    const vs = run(goodRaw({ mapFeatures: [{ ...syntheticMapFeature, figures: [figure] }] }));
+    expect(has(vs, { recordId: 'test-map-1', field: 'figures.0.sourceRecordIds', messageIncludes: 'does not exist' })).toBe(true);
+  });
+
+  it('reports an unverified source cited by a figure', () => {
+    const figure = { ...syntheticMapFeature.figures[0], sourceRecordIds: ['test-source-u'] };
+    const vs = run(
+      goodRaw({
+        sourceRecords: [syntheticSourceRecord, unverified],
+        mapFeatures: [{ ...syntheticMapFeature, figures: [figure] }],
+      }),
+    );
+    expect(has(vs, { recordId: 'test-map-1', field: 'figures.0.sourceRecordIds', messageIncludes: 'not verified' })).toBe(true);
+  });
+
+  it('reports a duplicate map feature id', () => {
+    const vs = run(goodRaw({ mapFeatures: [syntheticMapFeature, syntheticMapFeature] }));
+    expect(has(vs, { file: FILE, collection: 'mapFeatures', recordId: 'test-map-1', field: 'id', messageIncludes: 'duplicate' })).toBe(true);
+  });
+
+  it('reports illustrative missing or false on a shipping lane, naming the record and field', () => {
+    const { illustrative: _omit, ...missing } = syntheticLaneFeature;
+    void _omit;
+    for (const lane of [missing, { ...syntheticLaneFeature, illustrative: false }]) {
+      const vs = run(goodRaw({ mapFeatures: [lane] }));
+      expect(has(vs, { file: FILE, collection: 'mapFeatures', recordId: 'test-map-lane', field: 'illustrative' })).toBe(true);
+    }
+  });
+
+  it('reports bad geometry with the record id and field', () => {
+    const vs = run(goodRaw({ mapFeatures: [{ ...syntheticMapFeature, geometry: { type: 'Point', coordinates: [200, 0] } }] }));
+    expect(has(vs, { recordId: 'test-map-1', field: 'geometry.coordinates.0' })).toBe(true);
+  });
+
+  it('D1 rejects a demo- id and a synthetic key in map-features.json', () => {
+    const vs = checkCuratedClean({
+      [FILE]: [
+        { ...syntheticMapFeature, id: 'demo-map-1' },
+        { ...syntheticLaneFeature, synthetic: true },
+      ],
+    });
+    expect(has(vs, { file: FILE, collection: 'mapFeatures', recordId: 'demo-map-1', field: 'id', messageIncludes: 'D1' })).toBe(true);
+    expect(has(vs, { file: FILE, collection: 'mapFeatures', recordId: 'test-map-lane', field: 'synthetic' })).toBe(true);
+  });
+
+  it('a synthetic key also fails the strict schema', () => {
+    const vs = run(goodRaw({ mapFeatures: [{ ...syntheticMapFeature, synthetic: true }] }));
+    expect(has(vs, { recordId: 'test-map-1', collection: 'mapFeatures' })).toBe(true);
+  });
+
+  it('the bad fixture reports its dangling map feature source', () => {
+    const bad = runValidation(join(FIXTURES, 'bad')).violations.map(formatViolation);
+    expect(bad).toContain('map-features.json:mapFeatures:bad-map-dangling:sourceRecordIds: source record "bad-missing-source" does not exist');
   });
 });
 

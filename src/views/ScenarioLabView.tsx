@@ -24,6 +24,7 @@ const EMPTY_DATASET: LoadedDataset = {
   qualitativeDependencies: [],
   graphNodes: [],
   graphEdges: [],
+  mapFeatures: [],
 };
 
 /** Presentational body: the controls, then one panel per commodity in scope (never a combined one). */

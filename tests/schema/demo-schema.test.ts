@@ -38,6 +38,7 @@ const emptyCurated = {
   qualitativeDependencies: [],
   graphNodes: [],
   graphEdges: [],
+  mapFeatures: [],
 };
 
 /** The approved content of the design (Data Models, Demo_Dataset), built inline; not the public file. */

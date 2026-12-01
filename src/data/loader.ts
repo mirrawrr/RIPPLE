@@ -102,6 +102,7 @@ const emptyDataset = (): LoadedDataset => ({
   qualitativeDependencies: [],
   graphNodes: [],
   graphEdges: [],
+  mapFeatures: [],
 });
 
 const normaliseBase = (base: string): string => (base.endsWith('/') ? base : `${base}/`);

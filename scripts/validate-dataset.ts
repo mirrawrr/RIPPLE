@@ -191,13 +191,18 @@ export function crossCheckDataset(
     }
   };
 
-  const checkSources = (key: CollectionKey, recordId: string, sourceIds: readonly string[]): void => {
+  const checkSources = (
+    key: CollectionKey,
+    recordId: string,
+    sourceIds: readonly string[],
+    field = 'sourceRecordIds',
+  ): void => {
     for (const sid of sourceIds) {
       const src = sourceById.get(sid);
       if (src === undefined) {
-        if (!ids.sourceRecords.has(sid)) add(key, recordId, 'sourceRecordIds', `source record "${sid}" does not exist`);
+        if (!ids.sourceRecords.has(sid)) add(key, recordId, field, `source record "${sid}" does not exist`);
       } else if (src.verificationStatus !== 'verified') {
-        add(key, recordId, 'sourceRecordIds', `source record "${sid}" is not verified`);
+        add(key, recordId, field, `source record "${sid}" is not verified`);
       }
     }
   };
@@ -253,6 +258,15 @@ export function crossCheckDataset(
     checkDeclared('graphEdges', e.id, 'sourceNodeId', e.sourceNodeId, 'graphNodes');
     checkDeclared('graphEdges', e.id, 'targetNodeId', e.targetNodeId, 'graphNodes');
     checkSources('graphEdges', e.id, e.sourceRecordIds);
+  }
+
+  // Map features (Req 3.5, 4.3). A feature may have no sources; every source it or its figures cite
+  // must exist and be verified. Id uniqueness and the demo-/synthetic rules (D1) are generic checks above.
+  for (const f of data.mapFeatures) {
+    checkSources('mapFeatures', f.id, f.sourceRecordIds);
+    (f.figures ?? []).forEach((fig, i) => {
+      checkSources('mapFeatures', f.id, fig.sourceRecordIds, `figures.${i}.sourceRecordIds`);
+    });
   }
 
   // Dates on source records, generic over whichever date fields are present.
