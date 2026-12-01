@@ -31,7 +31,7 @@ export interface FlowChartProps {
 const hasResult = (f: FlowFigure): f is CalculatedFigure | DemoCalculatedFigure => 'result' in f;
 
 /**
- * Baseline daily flow versus hypothetically reduced daily flow for ONE commodity, in that
+ * Baseline daily flow versus the hypothetical daily flow reduction (amount removed) for ONE commodity, in that
  * commodity's own unit per day (Req 8.1). Never combines commodities. Every displayed value is the
  * view-model text. Parallel data table always present (Req 8.6).
  */
@@ -68,7 +68,7 @@ export function FlowChart({ mode, commodity }: FlowChartProps) {
         <BarChartSvg
           chartId={chartId}
           title={flowChart.title}
-          description="Horizontal bar chart. The data table below lists every plotted value with its label and unit."
+          description="Horizontal bar chart of baseline daily flow and the hypothetical daily flow reduction. The reduction bar is the hypothetical amount removed from the baseline, not the flow that is left. The data table below lists every plotted value with its label and unit."
           categoryAxisTitle="Series"
           valueAxisTitle={`Daily flow (${unit} ${rateOfTimeBasis('per-day')})`}
           bars={plotted}

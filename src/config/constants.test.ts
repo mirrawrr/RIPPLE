@@ -44,6 +44,9 @@ import {
   COMMODITY_DISPLAY_LABELS,
   SOURCE_UNAVAILABLE_TEXT,
   DATASET_VERSION_UNAVAILABLE_TEXT,
+  NO_VERIFIED_BASELINE_EXPLANATION,
+  DEMO_DATA_LOADING_EXPLANATION,
+  DEMO_DATA_ERROR_EXPLANATION,
   NO_VERIFIED_COUNTRY_DATA_TEXT,
 } from './constants';
 
@@ -145,7 +148,26 @@ describe('dataset availability texts', () => {
   });
 });
 
+describe('unavailable-state explanations (Scenario Lab presentation)', () => {
+  it('have the exact approved wording', () => {
+    expect(NO_VERIFIED_BASELINE_EXPLANATION).toBe(
+      'No verified baseline is loaded for this commodity, so this figure cannot be calculated.',
+    );
+    expect(DEMO_DATA_LOADING_EXPLANATION).toBe('The illustrative demo data is loading.');
+    expect(DEMO_DATA_ERROR_EXPLANATION).toBe('The illustrative demo data could not be loaded.');
+  });
+
+  it('use no forbidden predictive or loss wording', () => {
+    for (const s of [NO_VERIFIED_BASELINE_EXPLANATION, DEMO_DATA_LOADING_EXPLANATION, DEMO_DATA_ERROR_EXPLANATION]) {
+      expect(s).not.toMatch(/loss|shortfall|at risk|predict|price/i);
+    }
+  });
+});
+
 const scanStrings: Record<string, string> = {
+  NO_VERIFIED_BASELINE_EXPLANATION,
+  DEMO_DATA_LOADING_EXPLANATION,
+  DEMO_DATA_ERROR_EXPLANATION,
   SOURCE_UNAVAILABLE_TEXT,
   DATASET_VERSION_UNAVAILABLE_TEXT,
   ...Object.fromEntries(Object.entries(exactStrings).map(([k, [a]]) => [k, a])),

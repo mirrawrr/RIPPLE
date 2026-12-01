@@ -322,7 +322,8 @@ describe('demo loading and error states never show Curated values', () => {
         expect(count(p, DEMO_DATA_UNAVAILABLE_TEXT)).toBeGreaterThanOrEqual(5);
         expect(p).toContain(`Hypothetical daily flow reduction: <strong>${DEMO_DATA_UNAVAILABLE_TEXT}</strong>`);
         // The formula list names classifications; no result or chart figure carries a Calculated label.
-        expect(p.slice(p.indexOf('<h3>Results</h3>'))).not.toContain('data-class="Calculated"');
+        // Results and Charts now precede the Formulas; the slice covers both.
+        expect(p.slice(p.indexOf('<h3>Results</h3>'), p.indexOf('<h3>Formulas</h3>'))).not.toContain('data-class="Calculated"');
       }
       expect(html).toMatch(/<h2 id="[^"]*">(Crude oil|LNG)<\/h2>/);
     }
@@ -419,7 +420,7 @@ describe('structure and semantics', () => {
     headings.forEach((h, i) => {
       if (i > 0) expect(h - headings[i - 1]).toBeLessThanOrEqual(1);
     });
-    for (const p of panelsOf(html)) expect(p).toMatch(/^[^]*?<h2[^]*?<h3>Formulas<\/h3>[^]*<h3>Inputs<\/h3>[^]*<h3>Results<\/h3>[^]*<h3>Charts<\/h3>/);
+    for (const p of panelsOf(html)) expect(p).toMatch(/^[^]*?<h2[^]*?<h3>Results<\/h3>[^]*<h3>Charts<\/h3>[^]*<h3>Formulas<\/h3>[^]*<h3>Inputs<\/h3>[^]*<h3>Modelling assumptions<\/h3>/);
     const all = tables(html);
     expect(all.length).toBeGreaterThanOrEqual(3);
     for (const t of all) {

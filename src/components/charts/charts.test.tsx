@@ -24,7 +24,7 @@ import {
 } from '../../domain/viewModel';
 import { barLength } from './chartParts';
 import { ExposureDisclaimer, ExposureIndexValue } from '../display';
-import { ExposureChart, FlowChart } from './index';
+import { ExposureChart, FlowChart, sharedExposureScaleMax } from './index';
 
 /* ---------- Fixtures ---------- */
 
@@ -300,6 +300,90 @@ describe('ExposureChart: index values only through ExposureDisclaimer', () => {
     const html = flow('historical', oil);
     expect(html).toContain('Hypothetical daily flow reduction');
     expect(html).not.toContain('Hypothetically reduced daily flow');
+  });
+});
+
+describe('FlowChart: reduction wording means the amount removed', () => {
+  const oil = hist().commodities.oil as HistoricalCommodityViewModel;
+  const dvm = demo() as Extract<DemoViewModel, { demoStatus: 'ready' }>;
+
+  it('title, caption, desc and series use "reduction", never "remaining"; demo prefix kept', () => {
+    const html = flow('historical', oil);
+    expect(oil.flowChart.title).toBe('Test crude oil: baseline daily flow and hypothetical daily flow reduction');
+    expect(html).toContain('Hypothetical daily flow reduction');
+    expect(html).toContain('Baseline daily flow');
+    expect(html).toMatch(/<desc id="flow-chart-oil-desc">[^<]*amount removed from the baseline, not the flow that is left/);
+    expect(html).not.toMatch(/remaining/i);
+    expect(html).not.toMatch(/hypothetically reduced/i);
+    expect(oil.flowChart.title).not.toMatch(/remaining|hypothetically reduced/i);
+    expect(oil.flowChart.tableCaption).toContain('flow reduction');
+    const c = dvm.commodities[dvm.commodityIds[0]] as DemoCommodityViewModel;
+    const d = flow('demo', c);
+    expect(c.flowChart.title.startsWith(DEMO_TITLE_PREFIX)).toBe(true);
+    expect(c.flowChart.tableCaption.startsWith(DEMO_TITLE_PREFIX)).toBe(true);
+    expect(c.flowChart.title).toContain('hypothetical daily flow reduction');
+    expect(d).toContain(`<figcaption class="chart-title">${esc(DEMO_TITLE_PREFIX)}`);
+  });
+});
+
+describe('ExposureChart: shared scale', () => {
+  const oil = hist().commodities.oil as HistoricalCommodityViewModel;
+  const entry = (id: string, name: string, v: number) => ({
+    economyId: id,
+    economyName: name,
+    label: 'Calculated',
+    result: { status: 'calculated', value: v, unit: 'percent' } as never,
+    text: `${v} percent`,
+  });
+  const slice = (id: string, v: number) => ({
+    ...oil,
+    commodityId: id,
+    exposure: [entry(`${id}-a`, 'Economy A', v)],
+  });
+  const firstWidth = (html: string) => Number(/<rect class="chart-bar"[^>]* width="([^"]+)"/.exec(html)![1]);
+
+  it('shared scale: LNG 15 is 0.75 of oil 20 at scaleMax 20; scale labelled; note once', () => {
+    const a = slice('oil', 20);
+    const b = slice('lng', 15);
+    const max = sharedExposureScaleMax([a, b]);
+    expect(max).toBe(20);
+    const ha = renderToStaticMarkup(<ExposureChart mode="historical" commodity={a} scaleMax={max} />);
+    const hb = renderToStaticMarkup(<ExposureChart mode="historical" commodity={b} scaleMax={max} />);
+    expect(firstWidth(hb)).toBeCloseTo(0.75 * firstWidth(ha), 6);
+    // without a shared scale each chart fills the width
+    expect(firstWidth(expo('historical', b))).toBe(firstWidth(ha));
+    for (const h of [ha, hb]) {
+      expect(h).toContain('<tspan data-exposure-index="">0 percent</tspan>');
+      expect(h).toContain('<tspan data-exposure-index="">20 percent</tspan>');
+      expect(h).toContain('Shared scale for the exposure charts shown: 0 to <span data-exposure-index="" class="exposure-value">20 percent</span>');
+      expect(count(h, SCENARIO_EXPOSURE_DISCLAIMER)).toBe(1);
+      expect(h).not.toContain('NaN');
+    }
+    expect(hb).toContain('<th scope="row">Economy A</th>');
+    expect(hb).toContain('<span data-exposure-index="" class="exposure-value">15 percent</span>');
+  });
+
+  it('without scaleMax there is no scale note and rows are unchanged', () => {
+    const html = expo('historical', oil);
+    expect(html).not.toContain('Shared scale');
+    expect(count(html, 'data-exposure-index=""')).toBe(oil.exposure.length * 2);
+    expect(bodyRows(html)).toBe(5);
+  });
+
+  it('scaleMax 0 gives zero-width bars, labels shown, no NaN', () => {
+    const html = renderToStaticMarkup(<ExposureChart mode="historical" commodity={slice('oil', 0)} scaleMax={0} />);
+    expect(firstWidth(html)).toBe(0);
+    expect(html).not.toContain('NaN');
+    expect(html).toContain('<tspan data-exposure-index="">0 percent</tspan>');
+    expect(html).toContain('Shared scale');
+  });
+
+  it('sharedExposureScaleMax: demo slices give 20 at 25 percent; empty gives 0', () => {
+    const vm = demo() as Extract<DemoViewModel, { demoStatus: 'ready' }>;
+    const slices = vm.commodityIds.map((id) => vm.commodities[id] as DemoCommodityViewModel);
+    expect(sharedExposureScaleMax(slices)).toBe(20);
+    expect(sharedExposureScaleMax([])).toBe(0);
+    expect(sharedExposureScaleMax([{ exposure: [] }])).toBe(0);
   });
 });
 

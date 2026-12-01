@@ -1,5 +1,12 @@
 import { useId } from 'react';
-import { COMMODITY_DISPLAY_LABELS, DEMO_MARKER, type CommodityId } from '../config/constants';
+import {
+  COMMODITY_DISPLAY_LABELS,
+  DEMO_DATA_ERROR_EXPLANATION,
+  DEMO_DATA_LOADING_EXPLANATION,
+  DEMO_MARKER,
+  NO_VERIFIED_BASELINE_EXPLANATION,
+  type CommodityId,
+} from '../config/constants';
 import type {
   DemoCommodityViewModel,
   DemoInput,
@@ -100,7 +107,17 @@ interface ResultFigure {
   result?: { status: string };
 }
 
-function ResultItem({ mode, name, figure }: { mode: ViewModel['mode']; name: string; figure: ResultFigure }) {
+function ResultItem({
+  mode,
+  name,
+  figure,
+  explanation,
+}: {
+  mode: ViewModel['mode'];
+  name: string;
+  figure: ResultFigure;
+  explanation: string | null;
+}) {
   // A not-calculable or unavailable figure is a message, not a labelled number.
   const labelled = figure.label !== undefined && figure.result?.status === 'calculated';
   return (
@@ -112,6 +129,7 @@ function ResultItem({ mode, name, figure }: { mode: ViewModel['mode']; name: str
           <Labelled mode={mode} label={figure.label as string} marker={figure.marker} />
         </>
       )}
+      {explanation !== null && !labelled && <span className="figure-explanation">{explanation}</span>}
     </li>
   );
 }
@@ -121,12 +139,30 @@ function ResultItem({ mode, name, figure }: { mode: ViewModel['mode']; name: str
  * 8.5, 14.9, 22.6, 22.7, 22.12). Every displayed value, label and marker is read from the view-model;
  * nothing is calculated, rounded or reformatted here. One commodity only: oil and LNG are never combined.
  */
-export function CommodityResultPanel({ viewModel, commodityId }: { viewModel: ViewModel; commodityId: CommodityId }) {
+export function CommodityResultPanel({
+  viewModel,
+  commodityId,
+  exposureScaleMax,
+}: {
+  viewModel: ViewModel;
+  commodityId: CommodityId;
+  /** Shared exposure scale maximum (geometry only), supplied when several exposure charts are shown together. */
+  exposureScaleMax?: number;
+}) {
   const uid = useId();
   const mode = viewModel.mode;
   const commodity: AnyCommodity | undefined = viewModel.commodities[commodityId];
   if (!commodity) return null;
   const headingId = `${uid}-heading`;
+
+  // Plain-language note beside (never instead of) an unavailable figure. Presentation only.
+  let explanation: string | null = null;
+  if (commodity.baseline.status === 'unavailable') {
+    if (viewModel.mode === 'historical') explanation = NO_VERIFIED_BASELINE_EXPLANATION;
+    else if ('demoStatus' in viewModel) {
+      explanation = viewModel.demoStatus === 'loading' ? DEMO_DATA_LOADING_EXPLANATION : DEMO_DATA_ERROR_EXPLANATION;
+    }
+  }
 
   const formulas = viewModel.formulas as unknown as Record<string, FormulaLike>;
   const { baseline } = commodity;
@@ -143,6 +179,27 @@ export function CommodityResultPanel({ viewModel, commodityId }: { viewModel: Vi
     <section className="commodity-panel" aria-labelledby={headingId} data-commodity={commodity.commodityId}>
       <h2 id={headingId}>{COMMODITY_DISPLAY_LABELS[commodityId]}</h2>
 
+      <div className="results-section">
+        <h3>Results</h3>
+        <ul className="result-figures">
+          <ResultItem mode={mode} name="Baseline daily flow" figure={commodity.baselineDailyFlow} explanation={explanation} />
+          <ResultItem mode={mode} name="Hypothetical daily flow reduction" figure={commodity.dailyReducedFlow} explanation={explanation} />
+          <ResultItem
+            mode={mode}
+            name="Hypothetical cumulative flow reduction"
+            figure={commodity.cumulativeReducedFlow}
+            explanation={explanation}
+          />
+        </ul>
+      </div>
+
+      <div className="charts-section">
+        <h3>Charts</h3>
+        <FlowChart mode={mode} commodity={commodity} />
+        <ExposureChart mode={mode} commodity={commodity} scaleMax={exposureScaleMax} />
+      </div>
+
+      <div className="methodology">
       <h3>Formulas</h3>
       <ul className="formula-list">
         {formulaKeys.map((key) => (
@@ -187,23 +244,13 @@ export function CommodityResultPanel({ viewModel, commodityId }: { viewModel: Vi
         ))}
       </ul>
 
-      <h3>Results</h3>
-      <ul className="result-list">
-        <ResultItem mode={mode} name="Baseline daily flow" figure={commodity.baselineDailyFlow} />
-        <ResultItem mode={mode} name="Hypothetical daily flow reduction" figure={commodity.dailyReducedFlow} />
-        <ResultItem mode={mode} name="Hypothetical cumulative flow reduction" figure={commodity.cumulativeReducedFlow} />
-      </ul>
-
       <h3>Modelling assumptions</h3>
       <ul className="assumption-list">
         {viewModel.assumptions.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
-
-      <h3>Charts</h3>
-      <FlowChart mode={mode} commodity={commodity} />
-      <ExposureChart mode={mode} commodity={commodity} />
+      </div>
     </section>
   );
 }

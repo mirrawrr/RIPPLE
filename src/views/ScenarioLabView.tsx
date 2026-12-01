@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAnalysisDate } from '../components/AnalysisDateContext';
 import { useAnnounce } from '../components/AnnouncerContext';
 import { CommodityResultPanel } from '../components/CommodityResultPanel';
+import { sharedExposureScaleMax } from '../components/charts';
 import { ScenarioControls } from '../components/ScenarioControls';
 import { useDataset } from '../data/DatasetProvider';
 import { useDemoDataset } from '../data/DemoDatasetProvider';
@@ -27,6 +28,14 @@ const EMPTY_DATASET: LoadedDataset = {
 
 /** Presentational body: the controls, then one panel per commodity in scope (never a combined one). */
 export function ScenarioLabBody({ viewModel, loading = false }: { viewModel: ViewModel; loading?: boolean }) {
+  // One shared exposure scale, only when several commodities are shown and each has exposure rows.
+  // Geometry only: rankings and displayed values are unchanged. Single scope keeps its own scale.
+  const slices = viewModel.commodityIds.flatMap((id) => {
+    const c = viewModel.commodities[id];
+    return c ? [c] : [];
+  });
+  const exposureScaleMax =
+    slices.length > 1 && slices.every((c) => c.exposure.length > 0) ? sharedExposureScaleMax(slices) : undefined;
   return (
     <section aria-labelledby="view-title" className="scenario-lab">
       <h1 id="view-title">{viewById('scenario-lab').label}</h1>
@@ -36,7 +45,7 @@ export function ScenarioLabBody({ viewModel, loading = false }: { viewModel: Vie
       ) : (
         <div className="commodity-panels">
           {viewModel.commodityIds.map((id) => (
-            <CommodityResultPanel key={id} viewModel={viewModel} commodityId={id} />
+            <CommodityResultPanel key={id} viewModel={viewModel} commodityId={id} exposureScaleMax={exposureScaleMax} />
           ))}
         </div>
       )}

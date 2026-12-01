@@ -4,7 +4,7 @@ import {
   TOP_N_EXPOSURE,
   type AppMode,
 } from '../../config/constants';
-import { formatClassLabel } from '../../domain/formatters';
+import { formatClassLabel, formatQuantity } from '../../domain/formatters';
 import type { CalculatedValue } from '../../engine/types';
 import type { ChartText } from '../../domain/viewModel';
 import { ExposureDisclaimer, ExposureIndexValue } from '../display';
@@ -35,6 +35,27 @@ export interface ExposureChartProps {
   /** The view-model's `mode`. Selects the Class_Label branch only. */
   mode: AppMode;
   commodity: ExposureChartCommodity;
+  /**
+   * Optional shared scale maximum in percent, supplied by the caller (see sharedExposureScaleMax).
+   * When present, bar geometry uses it instead of this chart's own maximum and the scale is labelled.
+   */
+  scaleMax?: number;
+}
+
+/**
+ * Largest calculated Scenario_Exposure_Index among the displayed rows (at most TOP_N_EXPOSURE per
+ * commodity) of the supplied commodity slices; 0 if there are none. Geometry only.
+ */
+export function sharedExposureScaleMax(commodities: readonly Pick<ExposureChartCommodity, 'exposure'>[]): number {
+  let max = 0;
+  for (const c of commodities) {
+    for (const r of c.exposure.slice(0, TOP_N_EXPOSURE)) {
+      if (r.result.status === 'calculated' && Number.isFinite(r.result.value) && r.result.value > max) {
+        max = r.result.value;
+      }
+    }
+  }
+  return max;
 }
 
 /**
@@ -43,7 +64,9 @@ export interface ExposureChartProps {
  * is replaced by a message and no axes are drawn. The Scenario_Exposure_Disclaimer is shown on every
  * chart that has rows (Req 8.7, 12.5).
  */
-export function ExposureChart({ mode, commodity }: ExposureChartProps) {
+export function ExposureChart({ mode, commodity, scaleMax }: ExposureChartProps) {
+  const shared = scaleMax !== undefined && Number.isFinite(scaleMax) && scaleMax >= 0 ? scaleMax : undefined;
+  const scaleText = shared !== undefined ? formatQuantity(shared, 'percent') : null;
   const { exposureChart, baseline } = commodity;
   const rows = commodity.exposure.slice(0, TOP_N_EXPOSURE);
 
@@ -85,7 +108,21 @@ export function ExposureChart({ mode, commodity }: ExposureChartProps) {
           categoryAxisTitle="Economy"
           valueAxisTitle={`Scenario Exposure Index (${unit})`}
           bars={plotted}
+          scaleMax={shared}
+          scaleLabels={
+            scaleText !== null
+              ? {
+                  min: <ExposureIndexValue svg text={formatQuantity(0, 'percent')} />,
+                  max: <ExposureIndexValue svg text={scaleText} />,
+                }
+              : undefined
+          }
         />
+      )}
+      {scaleText !== null && plotted.length > 0 && (
+        <p className="chart-note chart-scale-note">
+          Shared scale for the exposure charts shown: 0 to <ExposureIndexValue text={scaleText} />
+        </p>
       )}
       <ChartDataTable
         caption={exposureChart.tableCaption}

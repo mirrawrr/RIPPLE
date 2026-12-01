@@ -10,10 +10,13 @@ import { describe, expect, it } from 'vitest';
 import { CommodityResultPanel } from '../components/CommodityResultPanel';
 import {
   DEMO_ANNOUNCEMENT_PREFIX,
+  DEMO_DATA_ERROR_EXPLANATION,
+  DEMO_DATA_LOADING_EXPLANATION,
   DEMO_DATA_UNAVAILABLE_TEXT,
   DEMO_MARKER,
   DEMO_NO_SOURCE_TEXT,
   DEMO_TITLE_PREFIX,
+  NO_VERIFIED_BASELINE_EXPLANATION,
   SCENARIO_EXPOSURE_DISCLAIMER,
   SOURCE_UNAVAILABLE_TEXT,
 } from '../config/constants';
@@ -230,6 +233,96 @@ describe('demo panel content', () => {
       expect(html).not.toContain('Historical');
     },
   );
+});
+
+describe('results first', () => {
+  const FIGURES = ['Baseline daily flow', 'Hypothetical daily flow reduction', 'Hypothetical cumulative flow reduction'];
+  const ORDER = ['<h3>Results</h3>', '<h3>Charts</h3>', '<h3>Formulas</h3>', '<h3>Inputs</h3>', '<h3>Modelling assumptions</h3>'];
+
+  it.each([['historical', hist()], ['demo', demo()]] as const)('%s: Results directly follows the h2, then Charts, Formulas, Inputs, assumptions', (_n, vm) => {
+    for (const html of panelsOf(body(vm))) {
+      const at = ORDER.map((h) => html.indexOf(h));
+      expect(at.every((i) => i > 0)).toBe(true);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+      expect(html.indexOf('<h3>')).toBe(at[0]); // Results is the first h3
+      expect(html).toMatch(/<\/h2><div class="results-section"><h3>Results<\/h3>/);
+      const results = html.slice(at[0], at[1]);
+      const pos = FIGURES.map((f) => results.indexOf(`${f}: <strong>`));
+      expect(pos.every((i) => i >= 0)).toBe(true);
+      expect(pos).toEqual([...pos].sort((a, b) => a - b));
+      expect(count(html, 'class="panel-result"')).toBe(3);
+      expect(html.indexOf('<figure')).toBeGreaterThan(at[1]);
+    }
+  });
+
+  it('demo defaults keep exact text, Calculated label and marker in the Results section', () => {
+    const [oil, lng] = panelsOf(body(demo())).map((h) => h.slice(h.indexOf('<h3>Results</h3>'), h.indexOf('<h3>Charts</h3>')));
+    const m = `<span class="class-label" data-class="Calculated">Calculated</span> <span class="demo-marker">${DEMO_MARKER}</span>`;
+    expect(oil).toContain(`Baseline daily flow: <strong>1,000 demo oil units per day</strong> ${m}`);
+    expect(oil).toContain(`Hypothetical daily flow reduction: <strong>250 demo oil units per day</strong> ${m}`);
+    expect(oil).toContain(`Hypothetical cumulative flow reduction: <strong>1,750 demo oil units</strong> ${m}`);
+    expect(lng).toContain(`Baseline daily flow: <strong>200 demo LNG units per day</strong> ${m}`);
+    expect(lng).toContain(`Hypothetical daily flow reduction: <strong>50 demo LNG units per day</strong> ${m}`);
+    expect(lng).toContain(`Hypothetical cumulative flow reduction: <strong>350 demo LNG units</strong> ${m}`);
+  });
+});
+
+describe('shared exposure scale', () => {
+  const note = /Shared scale for the exposure charts shown: 0 to <span data-exposure-index="" class="exposure-value">20 percent<\/span>/;
+
+  it('both scope in demo: both exposure charts use the same maximum (20 percent at 25) and show the note', () => {
+    const html = body(demo());
+    expect(count(html, 'chart-scale-note')).toBe(2);
+    for (const p of panelsOf(html)) {
+      expect(p).toMatch(note);
+      expect(p).toContain('<tspan data-exposure-index="">0 percent</tspan>');
+      expect(p).toContain('<tspan data-exposure-index="">20 percent</tspan>');
+    }
+  });
+
+  it.each(['oil', 'lng'] as const)('single scope %s: no shared-scale note', (scope) => {
+    const html = body(demo(READY, { ...BOTH, commodityScope: scope }));
+    expect(count(html, 'chart-scale-note')).toBe(0);
+    expect(html).not.toContain('Shared scale');
+  });
+
+  it('is not applied when one commodity has no exposure rows (Historical fixture)', () => {
+    expect(body(hist())).not.toContain('Shared scale');
+  });
+
+  it('leaves rankings and values unchanged', () => {
+    const [oil] = panelsOf(body(demo()));
+    expect(oil.indexOf('Demo Economy A')).toBeLessThan(oil.indexOf('Demo Economy B'));
+    expect(oil).toContain('12.5 percent');
+  });
+});
+
+describe('unavailable-state explanations', () => {
+  it('Historical without a verified baseline: explanation beside the original text, no demo text', () => {
+    const html = body(hist(EMPTY));
+    expect(count(html, NO_VERIFIED_BASELINE_EXPLANATION)).toBe(6); // 3 figures x 2 panels
+    expect(count(html, SOURCE_UNAVAILABLE_TEXT)).toBeGreaterThanOrEqual(2);
+    expect(html).toContain('Not calculable: missing baselineTransitFlow');
+    expect(html).not.toMatch(/demo|Illustrative|synthetic/i);
+    expect(body(hist())).not.toContain(NO_VERIFIED_BASELINE_EXPLANATION.slice(0, 20));
+  });
+
+  it.each([
+    ['loading', LOADING, DEMO_DATA_LOADING_EXPLANATION, DEMO_DATA_ERROR_EXPLANATION],
+    ['error', FAILED, DEMO_DATA_ERROR_EXPLANATION, DEMO_DATA_LOADING_EXPLANATION],
+  ] as const)('demo %s keeps "Demo data unavailable" and adds its own explanation', (_n, state, shown, other) => {
+    const html = body(demo(state));
+    expect(count(html, shown)).toBe(6);
+    expect(html).not.toContain(other);
+    expect(html).not.toContain(NO_VERIFIED_BASELINE_EXPLANATION);
+    for (const p of panelsOf(html)) {
+      expect(p).toContain(`Hypothetical daily flow reduction: <strong>${DEMO_DATA_UNAVAILABLE_TEXT}</strong><span class="figure-explanation">${shown}</span>`);
+    }
+  });
+
+  it('no explanation appears on calculated figures', () => {
+    for (const vm of [demo(), hist()]) expect(body(vm)).not.toContain('figure-explanation');
+  });
 });
 
 describe('announcements', () => {

@@ -137,3 +137,65 @@ header.header-demo {
 .commodity-panel ul {
   padding-left: 1.25rem;
 }
+
+/* Scenario Lab readability (task 9.4 deliverable; not the 16.x theme or responsive work). Existing
+   palette only (system colours); focus styles are untouched. Scoped to Scenario Lab classes. */
+.scenario-lab {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.commodity-panel {
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+}
+
+.commodity-panel h2 {
+  margin-top: 0;
+}
+
+/* Primary results: prominent figure cards directly under the commodity heading. */
+.commodity-panel .result-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+}
+
+.commodity-panel .result-figures .panel-result {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid currentColor;
+  font-size: 1rem;
+}
+
+.commodity-panel .result-figures .panel-result strong {
+  display: block;
+  font-size: 1.25rem;
+  margin: 0.25rem 0;
+}
+
+.commodity-panel .figure-explanation {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+}
+
+/* Methodology and evidence sit below the results and charts, visually secondary. */
+.commodity-panel .methodology {
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed currentColor;
+  font-size: 0.9rem;
+}
+
+.commodity-panel .methodology h3 {
+  font-size: 1rem;
+}
+
+/* Tables scroll inside their own container, never the page. */
+.commodity-panel .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}

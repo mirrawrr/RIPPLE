@@ -404,8 +404,8 @@ function announcementBodies(
 function chartText(prefix: string, name: string): { flow: ChartText; exposure: ChartText } {
   return {
     flow: {
-      title: `${prefix}${name}: baseline daily flow and hypothetically reduced daily flow`,
-      tableCaption: `${prefix}${name}: baseline daily flow and hypothetically reduced daily flow (data table)`,
+      title: `${prefix}${name}: baseline daily flow and hypothetical daily flow reduction`,
+      tableCaption: `${prefix}${name}: baseline daily flow and hypothetical daily flow reduction (data table)`,
     },
     exposure: {
       title: `${prefix}${name}: Scenario Exposure Index by economy`,

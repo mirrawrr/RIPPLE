@@ -185,5 +185,15 @@ export const SOURCE_UNAVAILABLE_TEXT = 'Source unavailable';
 /** Shown in place of a commodity's Scenario_Exposure_Index chart when it has no Quantified_Economy (Req 7.17, 8.4; design: Error Handling). */
 export const NO_VERIFIED_COUNTRY_DATA_TEXT = 'No verified country-level data available for this commodity';
 
+/** Plain-language note beside a Historical figure that cannot be calculated because no verified baseline is loaded (presentation only). */
+export const NO_VERIFIED_BASELINE_EXPLANATION =
+  'No verified baseline is loaded for this commodity, so this figure cannot be calculated.';
+
+/** Plain-language note beside "Demo data unavailable" while the Demo_Dataset is loading (presentation only). */
+export const DEMO_DATA_LOADING_EXPLANATION = 'The illustrative demo data is loading.';
+
+/** Plain-language note beside "Demo data unavailable" after the Demo_Dataset failed to load (presentation only). */
+export const DEMO_DATA_ERROR_EXPLANATION = 'The illustrative demo data could not be loaded.';
+
 /** Footer text when the Curated_Dataset version or Build_Date cannot be read (Req 12.11; design: Error Handling). */
 export const DATASET_VERSION_UNAVAILABLE_TEXT = 'Dataset version unavailable';

@@ -54,6 +54,12 @@ export interface BarChartSvgProps {
   categoryAxisTitle: string;
   valueAxisTitle: string;
   bars: readonly BarDatum[];
+  /**
+   * Optional shared geometry maximum (same units as `magnitude`). When given it replaces the
+   * per-chart maximum and `scaleLabels` are drawn at the two ends of the axis.
+   */
+  scaleMax?: number;
+  scaleLabels?: { min: ReactNode; max: ReactNode };
 }
 
 const W = 360;
@@ -67,8 +73,20 @@ const FULL = W - 2 * PAD;
  * image, and the always-present data table next to it is the text alternative (Req 8.6). `viewBox`
  * and `width: 100%` keep it within 320 px.
  */
-export function BarChartSvg({ chartId, title, description, categoryAxisTitle, valueAxisTitle, bars }: BarChartSvgProps) {
-  const max = bars.reduce((m, b) => (Number.isFinite(b.magnitude) && b.magnitude > m ? b.magnitude : m), 0);
+export function BarChartSvg({
+  chartId,
+  title,
+  description,
+  categoryAxisTitle,
+  valueAxisTitle,
+  bars,
+  scaleMax,
+  scaleLabels,
+}: BarChartSvgProps) {
+  const max =
+    scaleMax !== undefined
+      ? scaleMax
+      : bars.reduce((m, b) => (Number.isFinite(b.magnitude) && b.magnitude > m ? b.magnitude : m), 0);
   const axisY = TOP + bars.length * ROW;
   const height = axisY + 40;
   const patternId = `${chartId}-hatch`;
@@ -123,9 +141,17 @@ export function BarChartSvg({ chartId, title, description, categoryAxisTitle, va
         );
       })}
       <line x1={PAD} y1={axisY} x2={W - PAD} y2={axisY} stroke="currentColor" strokeWidth="1" />
-      <text x={PAD} y={axisY + 14} fontSize="11" fill="currentColor">
-        0
+      <text className="chart-scale-label" x={PAD} y={axisY + 14} fontSize="11" fill="currentColor">
+        {scaleLabels ? scaleLabels.min : '0'}
       </text>
+      {scaleLabels && (
+        <>
+          <line x1={W - PAD} y1={axisY} x2={W - PAD} y2={axisY + 4} stroke="currentColor" strokeWidth="1" />
+          <text className="chart-scale-label" x={W - PAD} y={axisY + 14} fontSize="11" textAnchor="end" fill="currentColor">
+            {scaleLabels.max}
+          </text>
+        </>
+      )}
       <text x={PAD} y={axisY + 31} fontSize="12" fill="currentColor" className="chart-axis-title">
         {valueAxisTitle}
       </text>
@@ -151,6 +177,7 @@ export function ChartDataTable({
   rows: readonly DataTableRow[];
 }) {
   return (
+    <div className="table-scroll">
     <table className="chart-table">
       <caption>{caption}</caption>
       <thead>
@@ -173,5 +200,6 @@ export function ChartDataTable({
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
