@@ -343,7 +343,7 @@ Rules that apply to every task:
     - **Validates: Requirements 14.1, 14.5, 14.6, 18.6**
     - Prerequisites: 5.5.
 
-  - [ ] 5.7 Early Cloudflare Pages deployment checkpoint
+  - [-] 5.7 Early Cloudflare Pages deployment checkpoint
     - Connect the GitHub repository from 1.4 to Cloudflare Pages (primary host). Record in `docs/deployment.md` the build command (`npm run build`), output directory (`dist`), and Node version (set explicitly, for example through a `NODE_VERSION` variable or `.nvmrc`), and deploy the placeholder shell.
     - SPA behaviour is configured for Cloudflare Pages specifically: rely on the default Pages SPA fallback, which applies when the build output has no top-level `404.html`. The primary build output must contain no top-level `404.html`. Do not add a catch-all `_redirects` rule unless testing on the deployed site shows it is needed. If it is needed, use only the documented `/* /index.html 200` form and record the reason in `docs/deployment.md`.
     - On the deployed URL, verify for each of the four routes (the paths used by the router in 5.5): direct link loads, page refresh keeps the route, and an unknown path shows the Overview with the not-found notice naming the path. Verify that scenario query parameters (`m`, `d`, `c`) survive a refresh and that invalid values are corrected with a notice.
