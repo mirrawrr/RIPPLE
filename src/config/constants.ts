@@ -179,5 +179,8 @@ export const DEMO_FORBIDDEN_SOURCE_NAMES = ['EIA', 'IEA', 'UNCTAD', 'Vortexa', '
 /** Shown in place of a value whose required Historical_Observation has no Source_Record (Req 4.10). */
 export const SOURCE_UNAVAILABLE_TEXT = 'Source unavailable';
 
+/** Shown in place of a commodity's Scenario_Exposure_Index chart when it has no Quantified_Economy (Req 7.17, 8.4; design: Error Handling). */
+export const NO_VERIFIED_COUNTRY_DATA_TEXT = 'No verified country-level data available for this commodity';
+
 /** Footer text when the Curated_Dataset version or Build_Date cannot be read (Req 12.11; design: Error Handling). */
 export const DATASET_VERSION_UNAVAILABLE_TEXT = 'Dataset version unavailable';

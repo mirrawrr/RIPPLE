@@ -48,6 +48,42 @@ header.header-demo {
   font-weight: 700;
 }
 
+/* Charts and data tables (task 9.3; Req 8.6, 8.8, 14). Scoped to .chart. No fixed widths: 320 px safe. */
+.chart {
+  margin: 1rem 0;
+  max-width: 100%;
+}
+.chart .chart-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.chart .chart-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+.chart .chart-note,
+.chart .exposure-disclaimer {
+  overflow-wrap: anywhere;
+}
+.chart .chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.chart .chart-table caption {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.chart .chart-table th,
+.chart .chart-table td {
+  border: 1px solid currentColor;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
 /* Scenario controls (task 9.1; Req 5, 6, 14). Errors are text plus a border, never colour only. */
 .scenario-controls input[type='text'],
 .scenario-controls button,

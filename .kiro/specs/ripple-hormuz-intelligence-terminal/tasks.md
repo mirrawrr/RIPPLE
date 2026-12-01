@@ -459,7 +459,7 @@ Rules that apply to every task:
     - **Validates: Requirements 5.4, 6.5 to 6.9, 18.4**
     - Prerequisites: 9.1, 4.5.
 
-  - [ ] 9.3 Build SVG chart components with data tables
+  - [x] 9.3 Build SVG chart components with data tables
     - Hand-rolled `FlowChart` (baseline daily versus reduced daily flow) and `ExposureChart` (ranked, at most 5, no padding). Each has axis labels with quantity and unit, a Class_Label, a non-colour cue (pattern, shape or text label) and an always-present parallel data table. Exposure charts show the disclaimer. A commodity with no Quantified_Economy shows the "no verified country-level data" message and no empty axes. Chart titles and table captions are supplied as text by the view-model, so the demo prefix is applied by 7.6 and needs no mode logic here.
     - Prerequisites: 7.7.
     - _Requirements: 8.1, 8.2, 8.4, 8.6, 8.7, 8.8, 14.10, 22.7_

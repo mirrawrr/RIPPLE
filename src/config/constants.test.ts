@@ -43,6 +43,7 @@ import {
   TOP_N_EXPOSURE,
   SOURCE_UNAVAILABLE_TEXT,
   DATASET_VERSION_UNAVAILABLE_TEXT,
+  NO_VERIFIED_COUNTRY_DATA_TEXT,
 } from './constants';
 
 const root = resolve(__dirname, '..', '..');
@@ -135,6 +136,11 @@ describe('dataset availability texts', () => {
   it('DATASET_VERSION_UNAVAILABLE_TEXT is verbatim in design.md (Error Handling; Req 12.11 states it without exact wording)', () => {
     expect(DATASET_VERSION_UNAVAILABLE_TEXT).toBe('Dataset version unavailable');
     expect(design).toContain(`"${DATASET_VERSION_UNAVAILABLE_TEXT}"`);
+  });
+
+  it('NO_VERIFIED_COUNTRY_DATA_TEXT is verbatim in design.md (Error Handling; Req 8.4 states it without exact wording)', () => {
+    expect(NO_VERIFIED_COUNTRY_DATA_TEXT).toBe('No verified country-level data available for this commodity');
+    expect(design).toContain(`"${NO_VERIFIED_COUNTRY_DATA_TEXT}"`);
   });
 });
 

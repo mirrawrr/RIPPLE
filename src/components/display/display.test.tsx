@@ -75,6 +75,14 @@ describe('ExposureDisclaimer', () => {
       expect(html.includes(DEMO_MARKER)).toBe(mode === 'demo');
     }
   });
+  it('renders preformatted text unchanged with Calculated label and one disclaimer', () => {
+    const html = r(<ExposureDisclaimer text="80 percent" mode="demo" />);
+    expect(html).toContain('>80 percent<');
+    expect(html).not.toContain('%');
+    expect(count(html, SCENARIO_EXPOSURE_DISCLAIMER)).toBe(1);
+    expect(count(html, 'class="class-label"')).toBe(1);
+    expect(html).toContain(DEMO_MARKER);
+  });
   it('is the only component that formats an exposure index', () => {
     const dir = __dirname;
     for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx') && !n.endsWith('.test.tsx'))) {
