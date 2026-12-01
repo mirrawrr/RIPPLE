@@ -465,7 +465,7 @@ Rules that apply to every task:
     - _Requirements: 8.1, 8.2, 8.4, 8.6, 8.7, 8.8, 14.10, 22.7_
     - _Design: Architecture (charts), CommodityResultPanel_
 
-  - [ ] 9.4 Implement `CommodityResultPanel` and `ScenarioLabView`
+  - [x] 9.4 Implement `CommodityResultPanel` and `ScenarioLabView`
     - One panel per commodity in scope, each showing formulas, every input with Class_Label, unit and source, Period_Day_Count as "Hypothetical" (365 or 366 stated), Baseline_Daily_Flow as "Calculated", daily and cumulative reduced flow as "Calculated", `not calculable` messages naming missing inputs, charts from 9.3, and no combined oil and LNG value.
     - Announce a result summary of at most 150 characters per recalculation, each commodity separately in its own unit.
     - After the Historical path is complete: add the demo branch. Inputs show "Illustrative" with Demo_No_Source_Text, the Period_Day_Count and scenario parameters show "Hypothetical" with the Demo_Marker, outputs show "Calculated" with the Demo_Marker, and each result announcement starts with "Illustrative demo." and stays within 150 characters including the prefix. A demo-load failure shows "Demo data unavailable" in place of each demo figure and never a Curated value.

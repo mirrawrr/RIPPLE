@@ -1,0 +1,5 @@
+validate-dataset: OK
+[32m? built in 1.62s[39m
+[2m Test Files [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+[2m      Tests [22m [1m[32m827 passed[39m[22m[90m (827)[39m
+2

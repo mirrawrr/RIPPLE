@@ -121,3 +121,19 @@ header.header-demo {
     min-height: 44px;
   }
 }
+
+/* Scenario Lab panels (task 9.4; Req 8, 14). Single column at narrow widths; no fixed widths. */
+.commodity-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.commodity-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.commodity-panel ul {
+  padding-left: 1.25rem;
+}

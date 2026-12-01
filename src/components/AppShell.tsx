@@ -6,6 +6,7 @@ import { titleForMode } from '../domain/documentTitle';
 import { useMode } from '../state/ModeProvider';
 import { useScenarioUrlSync } from '../state/useScenarioUrlSync';
 import { viewById } from '../views/viewConfig';
+import { AnalysisDateProvider } from './AnalysisDateContext';
 import {
   AnnouncerProvider,
   INITIAL_ANNOUNCEMENT,
@@ -101,9 +102,11 @@ export function AppShell() {
       <main id={MAIN_ID} tabIndex={-1}>
         <CorrectionNotice corrections={corrections} onDismiss={dismiss} />
         <DemoStatus />
-        <AnnouncerProvider value={announcer}>
-          <Outlet />
-        </AnnouncerProvider>
+        <AnalysisDateProvider value={analysisDate}>
+          <AnnouncerProvider value={announcer}>
+            <Outlet />
+          </AnnouncerProvider>
+        </AnalysisDateProvider>
       </main>
       <Footer />
       <LiveRegion message={announcement} nonce={announcementSeq} />

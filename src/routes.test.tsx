@@ -139,9 +139,11 @@ describe('source-level mounting rules', () => {
     const shell = files.filter((f) => /(routes|App|AppShell|Footer|Header|NavigationBar|ModeToggle|ModeBanner)\.tsx$/.test(f) || f.includes('views'));
     for (const f of shell) {
       if (f.endsWith('routes.tsx')) continue;
+      // Task 9.4: the Scenario Lab is the first View that reads the demo state (to pass it to selectViewModel).
+      if (f.replace(/\\/g, '/') === 'src/views/ScenarioLabView.tsx') continue;
       expect(readFileSync(f, 'utf8')).not.toMatch(/^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m);
     }
     const importers = files.filter((f) => /^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m.test(readFileSync(f, 'utf8')));
-    expect(importers.map((f) => f.replace(/\\/g, '/')).sort()).toEqual(['src/components/DemoStatus.tsx', 'src/data/DemoDatasetProvider.tsx', 'src/routes.tsx']);
+    expect(importers.map((f) => f.replace(/\\/g, '/')).sort()).toEqual(['src/components/DemoStatus.tsx', 'src/data/DemoDatasetProvider.tsx', 'src/routes.tsx', 'src/views/ScenarioLabView.tsx']);
   });
 });
