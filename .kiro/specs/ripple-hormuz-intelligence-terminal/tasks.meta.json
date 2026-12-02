@@ -588,6 +588,23 @@
         "executionId": "85c0d274-91d1-4ed1-a53a-f72e2ab7f82c",
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796242341711
+      },
+      {
+        "executionId": "85c0d274-91d1-4ed1-a53a-f72e2ab7f82c",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796242990598
+      }
+    ],
+    "10.1 Implement `EvidencePanel` and focus context": [
+      {
+        "executionId": "85c0d274-91d1-4ed1-a53a-f72e2ab7f82c",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796242990815
+      },
+      {
+        "executionId": "85c0d274-91d1-4ed1-a53a-f72e2ab7f82c",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796248845419
       }
     ]
   }

@@ -479,7 +479,7 @@ Rules that apply to every task:
     - Prerequisites: 9.4.
 
 - [ ] 10. Phase 2 - Evidence Panel
-  - [ ] 10.1 Implement `EvidencePanel` and focus context
+  - [x] 10.1 Implement `EvidencePanel` and focus context
     - Open and close controls in Explore, Scenario Lab and Brief. Focused-item mode shows Source_Records (publisher, title, publication date, reference period, units, licence and attribution, Verification_Status, link opening in a new tab), assumptions, reference periods with Observation_Age, and limitations. Empty categories show an explicit "none recorded" statement. General mode shows the full limitations list (all items of Requirement 10.8, including no rerouting, stock drawdown or bypass assumption) and all Source_Records. Missing publication date or period shows "not available". Closing returns focus to the opener, or the View `h1`.
     - After the Historical path is complete: add the demo branch for a Demo_Dataset item (from the demo view-model): the Demo_Data_Notice, Demo_No_Source_Text in place of Source_Records, the item's fictional assumptions, the Requirement 10.8 limitations plus "synthetic data" and "fictional economies", and no Verification_Status, licence, attribution, source link or Observation_Age. A map feature in focus keeps the Curated behaviour.
     - Prerequisites: 5.5, 7.6, 7.7.
@@ -521,7 +521,7 @@ Rules that apply to every task:
     - _Requirements: 3.1, 3.9, 16.3_
     - _Design: Basemap provider selection and map completion gate_
 
-  - [-] 11.4 Implement `MapComponent`
+  - [x] 11.4 Implement `MapComponent`
     - MapLibre map with an initial view containing the corridor, zoom limited to 5 to 12, mouse, touch and keyboard pan and zoom, four layer toggles, feature selection, and the "Illustrative route, not live vessel position" label while lanes are visible. Single Tab stop with Tab or Escape exit. Tile error or missing WebGL shows a notice naming which failed, keeps layers on a plain background when WebGL exists, and keeps the text alternative visible. Loads only bundled geometry and the basemap.
     - Prerequisites: 11.3, 11.1.
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.9, 14.11_

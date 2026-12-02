@@ -197,3 +197,80 @@ export const DEMO_DATA_ERROR_EXPLANATION = 'The illustrative demo data could not
 
 /** Footer text when the Curated_Dataset version or Build_Date cannot be read (Req 12.11; design: Error Handling). */
 export const DATASET_VERSION_UNAVAILABLE_TEXT = 'Dataset version unavailable';
+
+/* ---------- Evidence panel (Req 10, 22.14) ---------- */
+
+/** Evidence_Panel names and open/close control labels (Req 10.1, 10.9, 14). */
+export const EVIDENCE_PANEL_LABELS = {
+  /** Accessible name of the complementary region and text of its heading. */
+  panel: 'Evidence panel',
+  open: 'Open evidence panel',
+  close: 'Close evidence panel',
+} as const;
+
+/** DOM id of the single Evidence_Panel region; the open controls point to it with aria-controls. */
+export const EVIDENCE_PANEL_ID = 'evidence-panel';
+
+/** Section headings inside the Evidence_Panel (Req 10.2, 10.4). */
+export const EVIDENCE_SECTION_HEADINGS = {
+  sources: 'Sources',
+  assumptions: 'Assumptions',
+  referencePeriods: 'Data reference periods',
+  limitations: 'Modelling limitations',
+} as const;
+
+/** Field labels of one Source_Record (Req 10.4). */
+export const EVIDENCE_SOURCE_FIELD_LABELS = {
+  publisher: 'Publisher',
+  title: 'Title',
+  publicationDate: 'Publication date',
+  referencePeriod: 'Data reference period',
+  units: 'Units',
+  licenceAttribution: 'Licence and attribution',
+  verificationStatus: 'Verification status',
+  link: 'Source link',
+} as const;
+
+/** Shown in place of a Source_Record's missing publication date or data reference period (Req 10.5). */
+export const EVIDENCE_NOT_AVAILABLE_TEXT = 'not available';
+
+/** Hint appended to every Source_Record link so its new-tab behaviour is announced (Req 10.6, 14). */
+export const EVIDENCE_NEW_TAB_HINT = 'opens in a new tab';
+
+/** Statements for an empty category of a focused item (Req 10.3). */
+export const EVIDENCE_NONE_RECORDED = {
+  sources: 'No sources are recorded for this item.',
+  assumptions: 'No assumptions are recorded for this item.',
+  referencePeriods: 'No data reference periods are recorded for this item.',
+} as const;
+
+/** General mode, Historical_Mode: the dataset holds no Source_Record (Req 10.7). Never an invented source. */
+export const EVIDENCE_NO_SOURCES_IN_DATASET_TEXT = 'No sources are recorded in the loaded dataset.';
+
+/** General mode while the Curated_Dataset is still loading. */
+export const EVIDENCE_SOURCES_LOADING_TEXT = 'Loading sources';
+
+/** Intro line of the Evidence_Panel when no item is focused (Req 10.7). */
+export const EVIDENCE_GENERAL_INTRO = 'No item is focused. Showing the general modelling limitations and all sources.';
+
+/** Intro line of the Evidence_Panel in demo mode when no item is focused (Req 22.14). */
+export const EVIDENCE_DEMO_GENERAL_INTRO = 'No item is focused. Showing the general modelling limitations.';
+
+/** Prefix of the focused-item line, followed by the item's label. */
+export const EVIDENCE_FOCUSED_ITEM_PREFIX = 'Evidence for:';
+
+/** Modelling limitations of Req 10.8, one constant each. The Scenario_Exposure_Disclaimer is the seventh. */
+export const EVIDENCE_LIMITATION_STATIC_DATA =
+  'Static historical data. Figures describe the stated reference periods, not current conditions.';
+export const EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION =
+  'The disruption is a hypothetical percentage reduction in baseline transit flow, not measured capacity.';
+/** Followed by the engine assumptions in brackets, e.g. "(zero rerouting, zero pipeline bypass, zero stock drawdown)". */
+export const EVIDENCE_LIMITATION_NO_REROUTING = 'No rerouting, pipeline bypass or stock drawdown is modelled';
+export const EVIDENCE_LIMITATION_NO_PRICE_MODELLING = 'No price or economic modelling.';
+export const EVIDENCE_LIMITATION_NO_LIVE_VESSEL_DATA = 'No live vessel data.';
+export const EVIDENCE_LIMITATION_NO_PREDICTION = 'No prediction of events.';
+
+/** The two extra limitations shown for a Demo_Dataset item (Req 22.14). */
+export const EVIDENCE_LIMITATION_SYNTHETIC_DATA = 'Synthetic data: every demo value is invented for illustration.';
+export const EVIDENCE_LIMITATION_FICTIONAL_ECONOMIES =
+  'Fictional economies: the demo economies do not exist and stand for no real country.';

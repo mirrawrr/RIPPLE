@@ -199,3 +199,112 @@ header.header-demo {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* Evidence panel (task 10.1; Req 10, 14). <main> and the panel are siblings in .shell-body: stacked
+   below 768 px, side by side from 768 px. The panel is `hidden` while closed (no space, not focusable).
+   System colours only; the 16.x theme and drawer work are separate tasks. */
+.shell-body {
+  display: block;
+}
+
+/* The View heading and its Evidence_Panel open control share one row, so the control adds no height.
+   The wrapper takes the h1's vertical margins, so the layout around it is unchanged. */
+.view-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  margin-block: 0.67em;
+}
+
+.view-heading > h1 {
+  margin-block: 0;
+}
+
+.evidence-open-button,
+.evidence-close-button {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.evidence-close-button {
+  margin: 0.5rem 0;
+}
+
+.evidence-open-button:focus-visible,
+.evidence-close-button:focus-visible,
+.evidence-heading:focus-visible,
+.evidence-panel a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.evidence-panel {
+  min-width: 0;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.evidence-panel .evidence-heading {
+  margin-top: 0;
+  scroll-margin-top: 8rem; /* keeps the heading clear of the sticky demo header */
+}
+
+.evidence-panel .evidence-section h3 {
+  font-size: 1rem;
+}
+
+.evidence-panel dl {
+  margin: 0;
+}
+
+.evidence-panel dt {
+  font-weight: 700;
+}
+
+.evidence-panel dd {
+  margin: 0 0 0.5rem;
+}
+
+.evidence-panel ul {
+  padding-left: 1.25rem;
+}
+
+.evidence-panel ul.evidence-sources {
+  list-style: none;
+  padding-left: 0;
+}
+
+.evidence-panel .evidence-source {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed currentColor;
+}
+
+@media (min-width: 768px) {
+  .shell-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .shell-body > main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .shell-body > .evidence-panel {
+    flex: 0 0 min(26rem, 40%);
+    margin-top: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .evidence-open-button,
+  .evidence-close-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -17,6 +17,7 @@ import {
 } from './AnnouncerContext';
 import { CorrectionNotice, correctionNoticeText } from './CorrectionNotice';
 import { DemoStatus } from './DemoStatus';
+import { EvidencePanel, EvidenceProvider } from './evidence';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { LiveRegion } from './LiveRegion';
@@ -99,15 +100,21 @@ export function AppShell() {
         toggleRef={toggleRef}
       />
       <NavigationBar />
-      <main id={MAIN_ID} tabIndex={-1}>
-        <CorrectionNotice corrections={corrections} onDismiss={dismiss} />
-        <DemoStatus />
-        <AnalysisDateProvider value={analysisDate}>
-          <AnnouncerProvider value={announcer}>
-            <Outlet />
-          </AnnouncerProvider>
-        </AnalysisDateProvider>
-      </main>
+      <AnalysisDateProvider value={analysisDate}>
+        <EvidenceProvider resetKey={viewId}>
+          {/* <main> and the single Evidence_Panel (a complementary region) are siblings: beside each other from 768 px, stacked below. */}
+          <div className="shell-body">
+            <main id={MAIN_ID} tabIndex={-1}>
+              <CorrectionNotice corrections={corrections} onDismiss={dismiss} />
+              <DemoStatus />
+              <AnnouncerProvider value={announcer}>
+                <Outlet />
+              </AnnouncerProvider>
+            </main>
+            <EvidencePanel />
+          </div>
+        </EvidenceProvider>
+      </AnalysisDateProvider>
       <Footer />
       <LiveRegion message={announcement} nonce={announcementSeq} />
     </>

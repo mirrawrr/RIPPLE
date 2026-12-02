@@ -48,6 +48,26 @@ import {
   DEMO_DATA_LOADING_EXPLANATION,
   DEMO_DATA_ERROR_EXPLANATION,
   NO_VERIFIED_COUNTRY_DATA_TEXT,
+  EVIDENCE_DEMO_GENERAL_INTRO,
+  EVIDENCE_FOCUSED_ITEM_PREFIX,
+  EVIDENCE_GENERAL_INTRO,
+  EVIDENCE_LIMITATION_FICTIONAL_ECONOMIES,
+  EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION,
+  EVIDENCE_LIMITATION_NO_LIVE_VESSEL_DATA,
+  EVIDENCE_LIMITATION_NO_PREDICTION,
+  EVIDENCE_LIMITATION_NO_PRICE_MODELLING,
+  EVIDENCE_LIMITATION_NO_REROUTING,
+  EVIDENCE_LIMITATION_STATIC_DATA,
+  EVIDENCE_LIMITATION_SYNTHETIC_DATA,
+  EVIDENCE_NEW_TAB_HINT,
+  EVIDENCE_NONE_RECORDED,
+  EVIDENCE_NOT_AVAILABLE_TEXT,
+  EVIDENCE_NO_SOURCES_IN_DATASET_TEXT,
+  EVIDENCE_PANEL_ID,
+  EVIDENCE_PANEL_LABELS,
+  EVIDENCE_SECTION_HEADINGS,
+  EVIDENCE_SOURCES_LOADING_TEXT,
+  EVIDENCE_SOURCE_FIELD_LABELS,
 } from './constants';
 
 const root = resolve(__dirname, '..', '..');
@@ -164,7 +184,113 @@ describe('unavailable-state explanations (Scenario Lab presentation)', () => {
   });
 });
 
+describe('evidence panel texts (Req 10, 22.14)', () => {
+  it('limitations have the exact approved wording', () => {
+    expect(EVIDENCE_LIMITATION_STATIC_DATA).toBe(
+      'Static historical data. Figures describe the stated reference periods, not current conditions.',
+    );
+    expect(EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION).toBe(
+      'The disruption is a hypothetical percentage reduction in baseline transit flow, not measured capacity.',
+    );
+    expect(EVIDENCE_LIMITATION_NO_REROUTING).toBe('No rerouting, pipeline bypass or stock drawdown is modelled');
+    expect(EVIDENCE_LIMITATION_NO_PRICE_MODELLING).toBe('No price or economic modelling.');
+    expect(EVIDENCE_LIMITATION_NO_LIVE_VESSEL_DATA).toBe('No live vessel data.');
+    expect(EVIDENCE_LIMITATION_NO_PREDICTION).toBe('No prediction of events.');
+    expect(EVIDENCE_LIMITATION_SYNTHETIC_DATA).toBe('Synthetic data: every demo value is invented for illustration.');
+    expect(EVIDENCE_LIMITATION_FICTIONAL_ECONOMIES).toBe(
+      'Fictional economies: the demo economies do not exist and stand for no real country.',
+    );
+  });
+
+  it('limitations cover each phrase of Req 10.8 and 22.14', () => {
+    const all = [
+      EVIDENCE_LIMITATION_STATIC_DATA,
+      EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION,
+      EVIDENCE_LIMITATION_NO_REROUTING,
+      EVIDENCE_LIMITATION_NO_PRICE_MODELLING,
+      EVIDENCE_LIMITATION_NO_LIVE_VESSEL_DATA,
+      EVIDENCE_LIMITATION_NO_PREDICTION,
+    ].join(' ');
+    for (const phrase of [
+      /static historical data/i,
+      /hypothetical percentage reduction/i,
+      /not measured capacity/i,
+      /no rerouting/i,
+      /stock drawdown/i,
+      /pipeline bypass/i,
+      /no price or economic modelling/i,
+      /no live vessel data/i,
+      /no prediction of events/i,
+    ]) {
+      expect(all).toMatch(phrase);
+    }
+    expect(EVIDENCE_LIMITATION_SYNTHETIC_DATA).toMatch(/synthetic data/i);
+    expect(EVIDENCE_LIMITATION_FICTIONAL_ECONOMIES).toMatch(/fictional economies/i);
+    expect(requirements).toContain('"synthetic data" and "fictional economies"');
+  });
+
+  it('none-recorded, not-available and intro statements have the exact approved wording', () => {
+    expect(EVIDENCE_NONE_RECORDED).toEqual({
+      sources: 'No sources are recorded for this item.',
+      assumptions: 'No assumptions are recorded for this item.',
+      referencePeriods: 'No data reference periods are recorded for this item.',
+    });
+    expect(EVIDENCE_NO_SOURCES_IN_DATASET_TEXT).toBe('No sources are recorded in the loaded dataset.');
+    expect(EVIDENCE_NOT_AVAILABLE_TEXT).toBe('not available');
+    expect(EVIDENCE_NEW_TAB_HINT).toBe('opens in a new tab');
+    expect(EVIDENCE_SOURCES_LOADING_TEXT).toBe('Loading sources');
+    expect(EVIDENCE_GENERAL_INTRO).toBe('No item is focused. Showing the general modelling limitations and all sources.');
+    expect(EVIDENCE_DEMO_GENERAL_INTRO).toBe('No item is focused. Showing the general modelling limitations.');
+    expect(EVIDENCE_FOCUSED_ITEM_PREFIX).toBe('Evidence for:');
+  });
+
+  it('labels, headings and ids have the exact approved text', () => {
+    expect(EVIDENCE_PANEL_LABELS).toEqual({
+      panel: 'Evidence panel',
+      open: 'Open evidence panel',
+      close: 'Close evidence panel',
+    });
+    expect(EVIDENCE_PANEL_ID).toBe('evidence-panel');
+    expect(EVIDENCE_SECTION_HEADINGS).toEqual({
+      sources: 'Sources',
+      assumptions: 'Assumptions',
+      referencePeriods: 'Data reference periods',
+      limitations: 'Modelling limitations',
+    });
+    expect(Object.values(EVIDENCE_SOURCE_FIELD_LABELS)).toEqual([
+      'Publisher',
+      'Title',
+      'Publication date',
+      'Data reference period',
+      'Units',
+      'Licence and attribution',
+      'Verification status',
+      'Source link',
+    ]);
+  });
+
+  it('use no forbidden predictive wording and no "guaranteed" or "confirmed accurate"', () => {
+    for (const s of [EVIDENCE_LIMITATION_STATIC_DATA, EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION, EVIDENCE_GENERAL_INTRO]) {
+      expect(s).not.toMatch(/guaranteed|confirmed accurate|will |forecast/i);
+    }
+  });
+});
+
 const scanStrings: Record<string, string> = {
+  EVIDENCE_LIMITATION_STATIC_DATA,
+  EVIDENCE_LIMITATION_HYPOTHETICAL_REDUCTION,
+  EVIDENCE_LIMITATION_NO_REROUTING,
+  EVIDENCE_LIMITATION_NO_PRICE_MODELLING,
+  EVIDENCE_LIMITATION_NO_LIVE_VESSEL_DATA,
+  EVIDENCE_LIMITATION_NO_PREDICTION,
+  EVIDENCE_LIMITATION_SYNTHETIC_DATA,
+  EVIDENCE_LIMITATION_FICTIONAL_ECONOMIES,
+  EVIDENCE_NO_SOURCES_IN_DATASET_TEXT,
+  EVIDENCE_GENERAL_INTRO,
+  EVIDENCE_DEMO_GENERAL_INTRO,
+  EVIDENCE_NONE_RECORDED_SOURCES: EVIDENCE_NONE_RECORDED.sources,
+  EVIDENCE_NONE_RECORDED_ASSUMPTIONS: EVIDENCE_NONE_RECORDED.assumptions,
+  EVIDENCE_NONE_RECORDED_PERIODS: EVIDENCE_NONE_RECORDED.referencePeriods,
   NO_VERIFIED_BASELINE_EXPLANATION,
   DEMO_DATA_LOADING_EXPLANATION,
   DEMO_DATA_ERROR_EXPLANATION,

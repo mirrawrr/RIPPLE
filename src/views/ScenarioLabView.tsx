@@ -3,6 +3,7 @@ import { useAnalysisDate } from '../components/AnalysisDateContext';
 import { useAnnounce } from '../components/AnnouncerContext';
 import { CommodityResultPanel } from '../components/CommodityResultPanel';
 import { sharedExposureScaleMax } from '../components/charts';
+import { EvidenceOpenButton } from '../components/evidence';
 import { ScenarioControls } from '../components/ScenarioControls';
 import { useDataset } from '../data/DatasetProvider';
 import { useDemoDataset } from '../data/DemoDatasetProvider';
@@ -39,7 +40,10 @@ export function ScenarioLabBody({ viewModel, loading = false }: { viewModel: Vie
     slices.length > 1 && slices.every((c) => c.exposure.length > 0) ? sharedExposureScaleMax(slices) : undefined;
   return (
     <section aria-labelledby="view-title" className="scenario-lab">
-      <h1 id="view-title">{viewById('scenario-lab').label}</h1>
+      <div className="view-heading">
+        <h1 id="view-title">{viewById('scenario-lab').label}</h1>
+        <EvidenceOpenButton />
+      </div>
       <ScenarioControls />
       {loading ? (
         <p className="notice-loading">Loading data</p>
