@@ -57,10 +57,39 @@ The ToS page shows a "Last Updated" date that is later than the machine date use
 
 ## Natural Earth fallback plan (implemented in task 11.4)
 
+Note: this section is the original plan. The file path and contents actually implemented (`public/basemap/natural-earth-hormuz-land.geojson`, land only) supersede the plan's example path and file list, as recorded in "Natural Earth fallback (as implemented in task 11.4)" below.
+
 - Licence: Natural Earth vector and raster data are public domain. No permission needed, credit is optional, and the suggested short credit is "Made with Natural Earth." ([terms of use](https://www.naturalearthdata.com/about/terms-of-use/), read 2026-12-02). RIPPLE will still list it in the data sources.
 - Purpose: when the OpenFreeMap style or tiles fail (timeout or MapLibre `error`), the map keeps working on a locally bundled land and coastline layer instead of a bare background. This is an enhancement of the plain-background fallback required by Req 3.9, which remains the minimum.
 - Intended files (to be downloaded from naturalearthdata.com in 11.4, not downloaded or committed in 11.3): the 1:10m "land" polygons and the 1:10m "admin 0 countries" polygons, clipped to a Hormuz-region bounding box and simplified to a small GeoJSON, for example `public/data/basemap-fallback.geojson`. Final file names, bounding box and size are decided and verified in 11.4. The camera and bounds for 11.4 need their own verified source and are not set here.
 - Because it is bundled and same-origin, it needs no extra network origin and no change to Req 16.3. Note that Natural Earth political boundaries are a modelling choice of its authors, so the map text alternative and notices must not present them as authoritative.
+
+## Natural Earth fallback (as implemented in task 11.4)
+
+This section records what was actually bundled. It supersedes the "Intended files" bullet above (a single land file was bundled; no country polygons).
+
+| Item | Value |
+|---|---|
+| Source file | `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/<commit>/geojson/ne_10m_land.geojson` |
+| Commit | `ca96624a56bd078437bca8184e78163e5039ad19` |
+| Dataset | Natural Earth 1:10m land polygons |
+| Licence | Public domain. No permission required and credit is optional ("Made with Natural Earth"). RIPPLE credits it anyway. |
+| Transformation | Rectangle clip with the Sutherland–Hodgman algorithm to the bounding box lon 44 to 66 E, lat 20 to 34 N. Coordinates rounded to 4 decimal places. No simplification, tracing, redrawing or hand-added geometry. |
+| Output | `public/basemap/natural-earth-hormuz-land.geojson` (served same-origin, so no new network origin) |
+| Size | 129,294 bytes (about 126 KiB): 1 feature, 7,204 coordinate pairs |
+| Date | 2026-12-03 (machine date of the verifying session) |
+
+Checked from the committed output file on 2026-12-03: the coordinate extent is exactly lon 44 to 66, lat 20 to 34 (the clip box edges, as expected for land that crosses the box), and no coordinate has more than 4 decimal places. The file has one feature with empty properties, so it carries no names or boundaries. Nothing was traced or invented. The file is a clipped copy of the upstream geometry. The clipping script was not kept in the repository, so a reader reproduces the file by downloading the source at the commit above and clipping it with the stated method.
+
+## Attribution switching (task 11.4)
+
+The attribution control follows what the map renders (`attributionHtmlFor` in `src/components/map/mapConfig.ts`, applied by `MapController.ts`).
+
+- While the hosted OpenFreeMap style is in use (`loading` and `ready`), the control shows the OpenFreeMap credit from `BASEMAP.attributionHtml`: "OpenFreeMap © OpenMapTiles Data from OpenStreetMap", with the links listed under "Attribution string".
+- When the hosted basemap fails and the bundled Natural Earth land is drawn, the controller replaces the attribution control. It then shows only "Made with Natural Earth" (`NATURAL_EARTH_ATTRIBUTION_TEXT` / `NATURAL_EARTH_ATTRIBUTION_HTML` in `src/config/basemap.ts`), linking to <https://www.naturalearthdata.com/>. The OpenFreeMap, OpenMapTiles and OpenStreetMap credits are removed because that data is no longer rendered. If the land file is not drawn, no basemap credit is shown.
+- Any other third-party data that is still rendered would keep its own credit.
+- The control stays in the DOM, so its links remain keyboard-reachable Tab stops and have accessible names (OpenFreeMap, OpenMapTiles, OpenStreetMap, Natural Earth).
+- Tests: unit tests in `src/components/map/map.test.tsx` (ready versus tile-error strings, and the control replacement on a MapLibre `error`), and Chromium cases in `tests/e2e/map.spec.ts` (ready attribution, Natural Earth attribution with link and focus, attribution links reachable by keyboard).
 
 ## Design criteria evaluation
 

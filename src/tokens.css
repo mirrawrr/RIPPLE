@@ -1,0 +1,23 @@
+/* Minimal design tokens (approved Decision 3; full tokens arrive in task 16.1).
+   Palette per amended Req 13. Imported once per entry (src/main.tsx and the test-only fixtures). */
+:root {
+  --color-bg: #0B111B;
+  --color-surface: #182B40;
+  --color-text: #E4EDF7;
+  --color-interactive: #789FBE;
+  --color-earth: #87BBA5;
+  --color-economic: #D0B17B;
+  --color-orbital: #B1A3DF;
+  --color-alert: #D28C86;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+
+  --border-width: 1px;
+  --border: 1px solid #789FBE;
+  --focus-ring-width: 3px;
+  --focus-ring: 3px solid #789FBE;
+}

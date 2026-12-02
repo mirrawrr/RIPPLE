@@ -21,6 +21,13 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 60_000,
     },
+    {
+      // Test-only fixture (MapComponent with empty or synthetic features); never part of dist/.
+      command: 'npx vite --config tests/e2e-fixtures/map/vite.config.ts',
+      url: 'http://localhost:4175',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
   ],
   use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
 });

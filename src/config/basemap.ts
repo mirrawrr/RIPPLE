@@ -31,6 +31,15 @@ export interface BasemapConfig {
   readonly maxZoom: number;
 }
 
+/**
+ * Attribution of the bundled Natural Earth land file shown when the hosted basemap failed and the
+ * fallback style is drawn. Wording as recorded in docs/map-provider.md ("Made with Natural Earth").
+ * Shown only while that data is rendered; never together with the OpenFreeMap attribution.
+ */
+export const NATURAL_EARTH_ATTRIBUTION_TEXT = 'Made with Natural Earth';
+export const NATURAL_EARTH_ATTRIBUTION_HTML =
+  'Made with <a href="https://www.naturalearthdata.com/" target="_blank">Natural Earth</a>';
+
 export const BASEMAP: BasemapConfig = {
   provider: 'OpenFreeMap',
   styleUrl: 'https://tiles.openfreemap.org/styles/dark',
