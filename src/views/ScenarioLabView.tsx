@@ -1,32 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useAnalysisDate } from '../components/AnalysisDateContext';
 import { useAnnounce } from '../components/AnnouncerContext';
 import { CommodityResultPanel } from '../components/CommodityResultPanel';
 import { sharedExposureScaleMax } from '../components/charts';
 import { EvidenceOpenButton } from '../components/evidence';
 import { ScenarioControls } from '../components/ScenarioControls';
-import { useDataset } from '../data/DatasetProvider';
-import { useDemoDataset } from '../data/DemoDatasetProvider';
-import type { LoadedDataset } from '../data/loader';
+import { useViewModelInputs } from '../data/useViewModelInputs';
 import { selectViewModel, type ViewModel } from '../domain/viewModel';
-import { useMode } from '../state/ModeProvider';
 import { useScenario } from '../state/ScenarioProvider';
 import { viewById } from './viewConfig';
-
-/** Stand-in dataset while the Curated_Dataset loads. Never displayed: the Historical body waits for the load. */
-const EMPTY_DATASET: LoadedDataset = {
-  datasets: [],
-  chokepoints: [],
-  commodities: [],
-  economies: [],
-  sourceRecords: [],
-  historicalObservations: [],
-  dependencyShares: [],
-  qualitativeDependencies: [],
-  graphNodes: [],
-  graphEdges: [],
-  mapFeatures: [],
-};
 
 /** Presentational body: the controls, then one panel per commodity in scope (never a combined one). */
 export function ScenarioLabBody({ viewModel, loading = false }: { viewModel: ViewModel; loading?: boolean }) {
@@ -65,13 +46,10 @@ export function ScenarioLabBody({ viewModel, loading = false }: { viewModel: Vie
  */
 export function ScenarioLabView() {
   const { scenario } = useScenario();
-  const { mode } = useMode();
-  const datasetState = useDataset();
-  const demo = useDemoDataset();
-  const analysisDate = useAnalysisDate();
+  // Mode, data, demo state and Analysis_Date come from the one approved reader (import boundary).
+  const { mode, dataset, demo, analysisDate, loading } = useViewModelInputs();
   const { announce } = useAnnounce();
 
-  const dataset = datasetState.status === 'loading' ? EMPTY_DATASET : datasetState.dataset;
   const viewModel = useMemo(
     () => selectViewModel({ mode, dataset, demo, scenario, analysisDate }),
     [mode, dataset, demo, scenario, analysisDate],
@@ -89,5 +67,5 @@ export function ScenarioLabView() {
     previous.current = key;
   }, [key, announce]);
 
-  return <ScenarioLabBody viewModel={viewModel} loading={mode === 'historical' && datasetState.status === 'loading'} />;
+  return <ScenarioLabBody viewModel={viewModel} loading={loading} />;
 }

@@ -31,8 +31,19 @@ describe('shell structure per View', () => {
     });
   }
 
+  // The rule (Header.tsx; Req 14.5) is that the app name is not a heading and each View owns the only h1.
+  // Until Task 23.2 the Overview was a stub, so "no h2-h6 on /" stood in for it. The Overview now has
+  // section headings, so the check targets the header itself, on every View and the investigation page.
   it('does not make the app name a heading', () => {
-    expect(render('/')).not.toMatch(/<h[2-6]/);
+    for (const path of [...VIEWS.map((v) => v.path), '/investigations/hormuz']) {
+      for (const url of [path, `${path}?mode=demo`]) {
+        const html = render(url);
+        const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+        expect(header, url).toContain('RIPPLE');
+        expect(header, url).not.toMatch(/<h[1-6][ >]/);
+        expect(html, url).not.toMatch(/<h[1-6][^>]*>RIPPLE</);
+      }
+    }
   });
 });
 
@@ -139,11 +150,11 @@ describe('source-level mounting rules', () => {
     const shell = files.filter((f) => /(routes|App|AppShell|Footer|Header|NavigationBar|ModeToggle|ModeBanner)\.tsx$/.test(f) || f.includes('views'));
     for (const f of shell) {
       if (f.endsWith('routes.tsx')) continue;
-      // Task 9.4: the Scenario Lab is the first View that reads the demo state (to pass it to selectViewModel).
-      if (f.replace(/\\/g, '/') === 'src/views/ScenarioLabView.tsx') continue;
+      // No View imports the demo loader or provider. Task 9.4 let the Scenario Lab do so; Task 23.2 moved that
+      // access into the single approved hook src/data/useViewModelInputs.ts, which the Overview also uses.
       expect(readFileSync(f, 'utf8')).not.toMatch(/^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m);
     }
     const importers = files.filter((f) => /^\s*import[^;]*(demoLoader|DemoDatasetProvider)/m.test(readFileSync(f, 'utf8')));
-    expect(importers.map((f) => f.replace(/\\/g, '/')).sort()).toEqual(['src/components/DemoStatus.tsx', 'src/data/DemoDatasetProvider.tsx', 'src/routes.tsx', 'src/views/ScenarioLabView.tsx']);
+    expect(importers.map((f) => f.replace(/\\/g, '/')).sort()).toEqual(['src/components/DemoStatus.tsx', 'src/data/DemoDatasetProvider.tsx', 'src/data/useViewModelInputs.ts', 'src/routes.tsx']);
   });
 });

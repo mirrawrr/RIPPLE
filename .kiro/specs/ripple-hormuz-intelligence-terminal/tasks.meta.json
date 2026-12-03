@@ -606,6 +606,37 @@
         "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
         "timestamp": 1796248845419
       }
+    ],
+    "11.5 Implement `ExploreView`, `FeatureDetailCard` and `MapTextAlternative`": [
+      {
+        "executionId": "a2a48025-a076-4fbb-8700-d6dfeddb6090",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796250282837
+      },
+      {
+        "executionId": "7dd896ea-026b-4eae-92a5-b5b78850588b",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796304156051
+      }
+    ],
+    "23.1 Apply the approved palette as the application theme": [
+      {
+        "executionId": "7dd896ea-026b-4eae-92a5-b5b78850588b",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796304156248
+      }
+    ],
+    "23.2 Implement the investigation route and case-study page": [
+      {
+        "executionId": "c16f67c1-a1c8-42cb-a5ef-9300bc644710",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796304646160
+      },
+      {
+        "executionId": "80366a33-b8eb-4898-ba38-6ac180d020b7",
+        "chatSessionId": "sess_714b93a1-26d7-4afb-a455-658a18f3575a",
+        "timestamp": 1796328219279
+      }
     ]
   }
 }

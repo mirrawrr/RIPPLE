@@ -1,0 +1,169 @@
+/* Overview (Task 23.2; content of Task 8.1). Palette tokens only. The h1 stays "Overview" (it is the View
+   name in the navigation and the live region), styled as a small label above the product vision. */
+.overview {
+  max-width: 62rem;
+  overflow-wrap: anywhere;
+}
+
+.overview-hero {
+  margin-block: 1rem 2rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg) 100%);
+  border: 1px solid var(--color-border);
+}
+
+.overview-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-interactive);
+}
+
+.overview-vision {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1.4rem + 4vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.overview-tagline {
+  margin: 1rem 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
+  color: var(--color-text);
+}
+
+.overview-explanation {
+  max-width: 60ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.overview-scope {
+  max-width: 60ch;
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.featured-investigation {
+  margin-block: 2rem 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-interactive);
+  border-left: 8px solid var(--color-interactive);
+}
+
+.featured-kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.featured-investigation h2 {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  line-height: 1.2;
+}
+
+.featured-summary {
+  max-width: 60ch;
+  margin: 0.75rem 0 1.25rem;
+  font-size: 1.0625rem;
+  color: var(--color-text-muted);
+}
+
+.featured-actions {
+  margin: 0;
+}
+
+.overview-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0 2rem;
+}
+
+.cta-secondary {
+  display: inline-block;
+  min-height: 24px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-interactive);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cta-secondary:hover {
+  background: var(--color-surface);
+}
+
+.overview-section {
+  max-width: 48rem;
+  margin-block: 2rem;
+}
+
+.overview-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+.baseline-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.baseline-item {
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.baseline-item h3 {
+  margin: 0 0 0.5rem;
+}
+
+.baseline-item p {
+  margin: 0 0 0.375rem;
+}
+
+.source-unavailable {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px dashed var(--color-alert);
+  font-weight: 700;
+}
+
+.class-definitions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.class-definitions > div {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-border);
+}
+
+.class-definitions dt {
+  font-weight: 700;
+}
+
+.class-definitions dd {
+  margin: 0.125rem 0 0;
+  max-width: 60ch;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,112 @@
+/* Explore View layout (Task 11.5). Map first; detail card beside it from 1024 px, below it when narrow. */
+.explore-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .explore-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.explore-map,
+.explore-detail {
+  min-width: 0;
+}
+
+.feature-detail-card {
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.feature-detail-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.feature-detail-card .feature-detail-name {
+  margin: 0.5rem 0;
+}
+
+.feature-detail-facts {
+  margin: 0 0 0.5rem;
+}
+
+.feature-detail-facts dt {
+  font-weight: 700;
+}
+
+.feature-detail-facts dd {
+  margin: 0 0 0.5rem;
+}
+
+.feature-detail-figures {
+  padding-left: 1.25rem;
+}
+
+.feature-detail-no-sources,
+.feature-detail-illustrative {
+  padding: 0.25rem 0.5rem;
+  border-left: 4px solid var(--color-alert);
+  background: var(--color-bg);
+}
+
+.feature-detail-evidence {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.map-loading,
+.explore-coverage-note {
+  margin: 0.75rem 0;
+  color: var(--color-text-muted);
+}
+
+/* Text alternative: in the document for assistive technology. Visually hidden while the map renders,
+   shown when it cannot, and revealed whenever it holds keyboard focus. */
+.map-text-alternative {
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.map-text-alternative h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.map-text-alternative ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.map-text-alternative p {
+  margin: 0;
+}
+
+.map-text-alternative-hidden:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (pointer: coarse) {
+  .feature-detail-evidence,
+  .map-text-alternative button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

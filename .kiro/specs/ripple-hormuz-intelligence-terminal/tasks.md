@@ -527,9 +527,9 @@ Rules that apply to every task:
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.9, 14.11_
     - _Design: MapComponent, Accessibility (map keyboard)_
 
-  - [ ] 11.5 Implement `ExploreView`, `FeatureDetailCard` and `MapTextAlternative`
+  - [x] 11.5 Implement `ExploreView`, `FeatureDetailCard` and `MapTextAlternative`
     - Detail card shows name, type and Class_Label for each figure; selection updates the Evidence_Panel. `MapTextAlternative` always lists every feature name and type for assistive technology and is visible when the map cannot render.
-    - Prerequisites: 11.4, 11.2, 10.1.
+    - Prerequisites: 11.4, 10.1. (11.2 supplies curated features when verified; until then Explore shows the honest empty state of Requirement 3.5/3.8.)
     - _Requirements: 3.4, 3.5, 3.8, 14.10_
     - _Design: FeatureDetailCard, MapTextAlternative_
 
@@ -718,6 +718,31 @@ Rules that apply to every task:
 - [ ] 21. Final checkpoint - Ensure all tests pass
   - Confirm `docs/submission-checklist.md` is fully ticked, commit and push, and confirm the Cloudflare Pages demo URL works before submitting.
   - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 23. Product experience milestone: first interactive investigation (user-approved amendment)
+  - Added 2026-12-03 at the user's explicit approval. It is narrowly justified: the application rendered as default-browser HTML and offered no guided investigation. Validation, provenance and Historical/Demo separation guarantees are unchanged. Numbering of tasks 1 to 22 is unchanged.
+
+  - [x] 23.1 Apply the approved palette as the application theme
+    - Global surfaces, typography, navigation with an active-route indicator, focus ring, demo banner, cards and tables use the tokens of `src/tokens.css` in place of system colours. This is a limited theme foundation. The full criteria of Task 16.1 remain separate and are NOT claimed by this task.
+    - Prerequisites: 11.4 (tokens exist).
+    - _Requirements: 13.1, 13.5, 14.1, 14.4_
+
+  - [x] 23.2 Implement the investigation route and case-study page
+    - Page titled "Strait of Hormuz: What happens when a major energy chokepoint is disrupted?" with the sections Event, Motives (evidence-pending unless verified sources exist), Dependencies (the consequence network) and Scenario (reusing the Scenario Lab engine and controls unchanged).
+    - Prerequisites: 11.5, 9.4, 10.1.
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.8_
+    - _Design: Investigation experience (Requirement 23)_
+
+  - [ ] 23.3 Implement the consequence network
+    - Clickable, keyboard-accessible nodes and edges for possible transmission mechanisms: maritime disruption, oil and LNG transit exposure, shipping, freight and energy supply, potential downstream economic pressures, country and industry exposure, and financial-market questions including gold. Each carries a classification (observed / modelled / hypothetical / not yet established), an explanation, an evidence status, assumptions and other factors. No invented figures, correlations or prices. Gold is explicitly not tied to oil.
+    - Prerequisites: 10.1.
+    - _Requirements: 23.5, 23.6, 23.7, 23.8_
+    - _Design: Investigation experience (Requirement 23)_
+
+  - [ ] 23.4 Browser product review
+    - Capture screenshots of the first view, the Explore map, the investigation and network, the scenario, and a mobile width. Inspect each visually and record what is seen and any fix made.
+    - Prerequisites: 23.1, 23.2, 23.3.
+    - _Requirements: 14.1, 14.4_
 
 ## Notes
 

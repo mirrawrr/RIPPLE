@@ -955,9 +955,21 @@ Properties 14 to 16 are implemented with the features they test (ranking with th
 | 21. Stretch Enhancements | Not designed in this document; explicitly deferred until Requirements 1–20 are complete, per Req 20's build order. Extensibility section's additive-growth approach does not block adding these later |
 | 22. Illustrative Demo Mode | Overview (principles), Architecture (Illustrative Demo Mode), Component tree and responsibilities (`ModeProvider`, `DemoDatasetProvider`, `ModeToggle`, `ModeBanner`), Key module interfaces (`AppMode` codec), Data Models (Demo_Dataset, approved demo content), Build-time validation pipeline (demo separation checks D1, D2, D3, D5), Cross-view consistency (demo labelling table, Evidence Panel and Brief demo behaviour), Static Deployment and Routing (`mode` parameter, demo file ships), Accessibility (mode toggle and banner), Error Handling (demo load failure, invalid `mode`), Correctness Properties 18–20 |
 
+## Investigation experience (Requirement 23)
+
+- **Route and components.** An investigation route renders one page with the h1 "Strait of Hormuz: What happens when a major energy chokepoint is disrupted?" and four sections: Event, Motives, Dependencies, Scenario. Scenario reuses `ScenarioControls` and `CommodityResultPanel` through the existing `selectViewModel`; the engine, URL codec and ranking are untouched.
+- **Network data model.** A static TypeScript content module (no network request, no dataset file) exports `ConsequenceNode { id, title, classification, explanation, evidenceStatus, assumptions, otherFactors, sourceRecordIds }` and `ConsequenceEdge { id, from, to, classification, explanation, evidenceStatus, assumptions, otherFactors, sourceRecordIds }`. `classification` is `'observed' | 'modelled' | 'hypothetical' | 'not-yet-established'`. `evidenceStatus` is `'verified' | 'pending'`. `sourceRecordIds` is empty unless a verified Source_Record exists. No field holds a number, price or correlation.
+- **Display labels.** Each claim shows one label of "Verified historical data", "Illustrative demo", "Analytical interpretation", "Hypothetical scenario" or "Source unavailable". Without a verified source the evidence-pending text is shown.
+- **Evidence Panel.** Selecting a node or edge sets a focused `EvidenceItem` of kind `graph-node` or `graph-edge` (curated, with the item's `sourceRecordIds`, assumptions and limitations). The Evidence Panel contracts are unchanged.
+- **Relation to the Dependency_Graph.** The network is a conceptual explainer and does not replace the verified Dependency_Graph of Requirement 9.
+
 ## Amendment log
 
 - **2026-12-02, approved by the user (during task 11.3).**
   - Basemap: the technology table row and "Basemap provider selection and map completion gate" now name OpenFreeMap (`https://tiles.openfreemap.org/styles/dark`, no API key) as selected, pending the deployed-origin check (20.2) and the blocked-tiles test (13.3). MapTiler Cloud is no longer the candidate. Matches Requirement 16 criterion 3.
   - Visual identity: the "Color and contrast" accessibility bullet now references the approved palette in place of amber and cyan. Matches Requirement 13 criterion 1.
   - Product vision: the Overview adds "Understand an interconnected universe." and keeps "One event. A thousand consequences." as the Hormuz narrative tagline.
+
+- **2026-12-03, approved by the user (product experience milestone).**
+  - Added the section "Investigation experience (Requirement 23)". The network is a static, classified, number-free content module and does not replace the verified Dependency_Graph of Requirement 9.
+  - The Explore View no longer waits for Task 11.2: it shows the honest empty state of Requirement 3.5 and 3.8 until verified curated map features exist. FeatureDetailCard and MapTextAlternative follow the existing component descriptions unchanged.

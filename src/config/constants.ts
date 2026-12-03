@@ -60,6 +60,31 @@ export const TOP_N_EXPOSURE = 5;
 /** RIPPLE tagline (Req 2.1). */
 export const TAGLINE = 'One event. A thousand consequences.';
 
+/** Product vision, shown on the Overview (design amendment 2026-12-02). */
+export const PRODUCT_VISION = 'Understand an interconnected universe.';
+
+/** Plain-language explanation of RIPPLE on the Overview. It claims only what the product does today. */
+export const PRODUCT_EXPLANATION =
+  'RIPPLE is a way to investigate how one event can connect geography, energy, trade, countries and markets. It shows the evidence and the uncertainty behind each claim.';
+
+/** MVP-scope statement (Req 2.1). */
+export const MVP_SCOPE_STATEMENT = 'This first version covers only the Strait of Hormuz, crude oil and LNG.';
+
+/** Static-data statement (Req 2.5). */
+export const STATIC_DATA_STATEMENT =
+  'RIPPLE uses curated static data. It has no live vessel tracking and makes no forecasts.';
+
+/** Class_Label definitions of 25 words or fewer each, visible without interaction (Req 2.4). */
+export const CLASS_DEFINITIONS = {
+  historical: 'Recorded in a cited source for a stated reference period. It describes the past, not current conditions.',
+  hypothetical: 'An assumption or scenario input chosen by the user. It does not describe a measured event and predicts nothing.',
+  calculated: 'A result worked out by RIPPLE from input values with the formulas shown. It is not a measurement.',
+} as const;
+
+/** Definition of the Illustrative_Label, shown with the class definitions in demo mode only (Task 8.1). */
+export const ILLUSTRATIVE_DEFINITION =
+  'A synthetic, fictional value used only in demo mode. It has no source and describes nothing real.';
+
 /** Reference_Statement, shown on every View (Req 12.10). */
 export const REFERENCE_STATEMENT =
   'Figures describe the stated reference period. They are not a claim about current conditions or current flows.';

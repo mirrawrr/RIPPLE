@@ -501,9 +501,32 @@ The four-View workflow (Overview, Explore, Scenario Lab, Intelligence Brief) is 
 15. WHILE Illustrative_Demo_Mode is active, THE Intelligence_Brief SHALL begin with the Demo_Brief_Header, end with the Demo_Brief_Footer, display the Demo_Banner and the labelling of criteria 6 and 7, present the statement "No qualitative dependencies are defined in the demo data." in place of the Qualitative_Label section, and, WHERE print output or a copy-link control is provided, SHALL carry the header, footer, and `mode=demo` into that output.
 16. WHILE Illustrative_Demo_Mode is active, THE Terminal SHALL apply the content boundaries of Requirement 12 criteria 2, 4, 5, and 6 to every demo text and figure, and THE Explore View SHALL display the Demo_Banner, keep the map geometry, layers, feature detail cards, and Source_Records unchanged, display no Demo_Dataset value, Illustrative_Label, or Demo_Marker on the map or on a feature detail card, and state no dependency of any real economy or flow on any demo value.
 
+### Requirement 23: Investigation Experience (user-approved amendment)
+
+**Priority:** MVP-Supporting
+
+**User Story:** As a first-time visitor, I want a guided investigation of what happens when the Strait of Hormuz is disrupted, so that I can follow possible consequences without mistaking possibilities for established facts.
+
+**Relation to Requirement 9.** Requirement 9 requires a Dependency_Graph whose edges are verified. The consequence network of this Requirement is a conceptual explainer. Its nodes are classified, never carry numeric values, and it does not replace Requirement 9 or satisfy any of its criteria.
+
+#### Acceptance Criteria
+
+1. THE Terminal SHALL provide an investigation page titled "Strait of Hormuz: What happens when a major energy chokepoint is disrupted?" with the sections Event, Motives, Dependencies and Scenario.
+2. THE Scenario section SHALL reuse the Scenario_Engine, the Active_Scenario and the scenario controls unchanged.
+3. THE Terminal SHALL label every claim and relationship on the investigation page with exactly one of "Verified historical data", "Illustrative demo", "Analytical interpretation", "Hypothetical scenario" or "Source unavailable".
+4. WHEN no verified Source_Record exists for a section or claim, THE Terminal SHALL show an evidence-pending state that says so, and SHALL NOT present the claim as established.
+5. THE consequence network SHALL present possible transmission mechanisms, not certain effects, in this order: maritime disruption, oil and LNG transit exposure, shipping, freight and energy supply, potential downstream economic pressures, country and industry exposure, and financial-market questions including gold.
+6. THE consequence network SHALL give each node and edge a classification (observed, modelled, hypothetical or not yet established), an explanation, an evidence status, assumptions and other factors, SHALL be operable by pointer and keyboard, and SHALL carry no numeric value.
+7. THE consequence network SHALL state that no automatic oil-gold relationship exists, and that gold also depends on monetary policy, real yields, currencies and risk preferences.
+8. THE investigation page SHALL contain no fabricated event, vessel position, price, holding, risk score or correlation, SHALL use no live feed, and SHALL keep the separation of Historical_Mode and Illustrative_Demo_Mode of Requirement 22.
+
 ## Amendment log
 
 - **2026-12-02, approved by the user (during task 11.3).**
   - Basemap: OpenFreeMap replaces MapTiler Cloud as the selected basemap provider. Requirement 16 criterion 3 now names the approved provider origin and states no key, no user data beyond standard HTTP, and fallback on failure.
   - Visual identity: Requirement 13 criterion 1 and criterion 5 now use the approved palette (Obsidian, Deep blue, Ice white, Signal blue, and semantic Orbital, Earth, Economic, Alert) in place of amber and cyan.
   - Product vision: the Introduction adds "Understand an interconnected universe." as the overarching vision and keeps "One event. A thousand consequences." as the Hormuz narrative tagline. Requirement 2 criterion 1 and the `TAGLINE` constant are unchanged.
+
+- **2026-12-03, approved by the user (product experience milestone).**
+  - Requirement 23 (Investigation Experience) is added. No existing requirement is renumbered or changed. Requirement 23's consequence network is a conceptual explainer and does not replace Requirement 9.
+  - Task 11.5 no longer lists 11.2 as a prerequisite: Explore shows the honest empty state of Requirement 3.5 and 3.8 until verified curated features exist. The validation and provenance rules for map features are unchanged.

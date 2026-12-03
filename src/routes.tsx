@@ -9,7 +9,9 @@ import type { ActiveScenario } from './engine/types';
 import { ModeProvider, useMode } from './state/ModeProvider';
 import { ScenarioProvider } from './state/ScenarioProvider';
 import { ExploreView } from './views/ExploreView';
+import { HORMUZ_INVESTIGATION_PATH, HORMUZ_TITLE } from './investigations/hormuz';
 import { IntelligenceBriefView } from './views/IntelligenceBriefView';
+import { InvestigationView } from './views/InvestigationView';
 import { NotFoundView } from './views/NotFoundView';
 import { OverviewView } from './views/OverviewView';
 import { ScenarioLabView } from './views/ScenarioLabView';
@@ -70,6 +72,13 @@ export function createAppRoutes(options: AppRoutesOptions = {}): RouteObject[] {
         { path: explore.path, element: <ExploreView />, handle: handleOf(explore.id) },
         { path: lab.path, element: <ScenarioLabView />, handle: handleOf(lab.id) },
         { path: brief.path, element: <IntelligenceBriefView />, handle: handleOf(brief.id) },
+        // Case study (Task 23.2): not a fifth View. It sits under the Overview, which stays the current navigation item.
+        // Its pageTitle is announced on arrival because the View id does not change.
+        {
+          path: HORMUZ_INVESTIGATION_PATH,
+          element: <InvestigationView />,
+          handle: { ...handleOf(overview.id), pageTitle: HORMUZ_TITLE } satisfies ViewHandle,
+        },
         // Unknown path: the Overview with a notice; the URL is not changed (Req 1.7).
         { path: '*', element: <NotFoundView />, handle: handleOf(overview.id) },
       ],

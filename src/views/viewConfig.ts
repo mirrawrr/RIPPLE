@@ -16,6 +16,11 @@ export type ViewConfig = (typeof VIEWS)[number];
 /** Route `handle` carried by each View route, read with `useMatches` by the shell. */
 export interface ViewHandle {
   viewId: ViewId;
+  /**
+   * Page name announced on arrival when it differs from the View label (Task 23.2: a case study sits under
+   * the Overview, so its View id is unchanged but its page is new). Defaults to the View label.
+   */
+  pageTitle?: string;
 }
 
 export const viewById = (id: ViewId): ViewConfig => VIEWS.find((v) => v.id === id) as ViewConfig;

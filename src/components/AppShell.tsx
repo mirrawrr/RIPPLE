@@ -5,7 +5,6 @@ import { formatAnalysisDate } from '../domain/analysisDate';
 import { titleForMode } from '../domain/documentTitle';
 import { useMode } from '../state/ModeProvider';
 import { useScenarioUrlSync } from '../state/useScenarioUrlSync';
-import { viewById } from '../views/viewConfig';
 import { AnalysisDateProvider } from './AnalysisDateContext';
 import {
   AnnouncerProvider,
@@ -22,7 +21,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { LiveRegion } from './LiveRegion';
 import { MAIN_ID, SkipLink } from './SkipLink';
-import { NavigationBar, useCurrentViewId } from './NavigationBar';
+import { NavigationBar, useCurrentPageTitle, useCurrentViewId } from './NavigationBar';
 
 /**
  * Shared chrome, mounted once by the layout route (Req 1, 14.5, 14.6, 14.8, 22; design: AppShell).
@@ -33,6 +32,7 @@ export function AppShell() {
   const { corrections, dismiss } = useScenarioUrlSync();
   const { mode, setMode } = useMode();
   const viewId = useCurrentViewId();
+  const pageTitle = useCurrentPageTitle();
   const [analysisDate] = useState(() => formatAnalysisDate(new Date()));
   const [{ text: announcement, seq: announcementSeq }, setAnnouncementState] =
     useState<AnnouncementState>(INITIAL_ANNOUNCEMENT);
@@ -58,12 +58,13 @@ export function AppShell() {
     [setAnnouncement],
   );
 
-  // Announce the View name on View change (not on first load).
-  const previousView = useRef(viewId);
+  // Announce the page name on page change (not on first load). For the four Views it is the View label;
+  // a case study under the Overview (Task 23.2) has its own title although its View id is unchanged.
+  const previousPage = useRef(pageTitle);
   useEffect(() => {
-    if (viewId !== null && viewId !== previousView.current) setAnnouncement(viewById(viewId).label);
-    previousView.current = viewId;
-  }, [viewId, setAnnouncement]);
+    if (pageTitle !== null && pageTitle !== previousPage.current) setAnnouncement(pageTitle);
+    previousPage.current = pageTitle;
+  }, [pageTitle, setAnnouncement]);
 
   // Announce URL corrections (scenario and mode) through the same single live region (Req 6.10, 22.13).
   useEffect(() => {
@@ -101,7 +102,7 @@ export function AppShell() {
       />
       <NavigationBar />
       <AnalysisDateProvider value={analysisDate}>
-        <EvidenceProvider resetKey={viewId}>
+        <EvidenceProvider resetKey={viewId === null ? null : `${viewId}|${pageTitle ?? ''}`}>
           {/* <main> and the single Evidence_Panel (a complementary region) are siblings: beside each other from 768 px, stacked below. */}
           <div className="shell-body">
             <main id={MAIN_ID} tabIndex={-1}>

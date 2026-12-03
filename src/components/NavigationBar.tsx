@@ -1,6 +1,6 @@
 import { Link, useMatches } from 'react-router-dom';
 import { useNavigationTarget } from '../state/useNavigationTarget';
-import { VIEWS, isViewHandle, type ViewId } from '../views/viewConfig';
+import { VIEWS, isViewHandle, viewById, type ViewId } from '../views/viewConfig';
 
 /** The View currently displayed, from the matched route's `handle` (the catch-all shows the Overview). */
 export function useCurrentViewId(): ViewId | null {
@@ -8,6 +8,16 @@ export function useCurrentViewId(): ViewId | null {
   for (let i = matches.length - 1; i >= 0; i--) {
     const h = matches[i].handle;
     if (isViewHandle(h)) return h.viewId;
+  }
+  return null;
+}
+
+/** Name of the page displayed: the route's `pageTitle`, else the View label. Null outside a View route. */
+export function useCurrentPageTitle(): string | null {
+  const matches = useMatches();
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const h = matches[i].handle;
+    if (isViewHandle(h)) return h.pageTitle ?? viewById(h.viewId).label;
   }
   return null;
 }
