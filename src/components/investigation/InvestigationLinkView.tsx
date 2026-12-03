@@ -6,11 +6,11 @@ import type { InvestigationLink } from '../../investigations/types';
 import { CallToActionLink } from '../CallToActionLink';
 
 /** Opens the target in demo mode and keeps the Active_Scenario and unrelated parameters. */
-function DemoModeLink({ to, children }: { to: string; children: string }) {
+export function DemoModeLink({ to, children, className = 'cta-primary' }: { to: string; children: string; className?: string }) {
   const { scenario } = useScenario();
   const { search } = useLocation();
   return (
-    <Link className="cta-primary" to={navigationTarget(to, search, scenario, 'demo')}>
+    <Link className={className} to={navigationTarget(to, search, scenario, 'demo')}>
       {children}
     </Link>
   );

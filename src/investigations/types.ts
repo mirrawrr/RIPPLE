@@ -78,7 +78,118 @@ export interface InvestigationSectionData {
   links?: InvestigationLink[];
   upcoming?: InvestigationUpcoming;
   /** Extra read-only widget the page renders after the items. */
-  widget?: 'scenario-summary';
+  widget?: 'scenario-summary' | 'consequence-network';
+}
+
+/* ---------- Consequence network (Task 23.3; Req 23.5 to 23.8) ---------- */
+
+export const NETWORK_DOMAINS = ['maritime', 'trade', 'energy', 'economy', 'finance', 'exposure'] as const;
+export type NetworkDomain = (typeof NETWORK_DOMAINS)[number];
+
+/** How a relationship is known. `observed` needs verified evidence; `modelled` only what the Scenario Engine computes. */
+export const NETWORK_RELATIONSHIPS = ['observed', 'modelled', 'hypothetical', 'not-yet-established'] as const;
+export type NetworkRelationship = (typeof NETWORK_RELATIONSHIPS)[number];
+
+/** A normalised point of a layout: both coordinates in 0..1. */
+export interface NetworkPosition {
+  x: number;
+  y: number;
+}
+
+export interface NetworkNode {
+  id: string;
+  label: string;
+  domain: NetworkDomain;
+  /** One-sentence description. */
+  summary: string;
+  whyItMatters: string;
+  /** Factors that could change the outcome, phrased as factors and not as facts. */
+  otherFactors: string[];
+  evidence: InvestigationEvidence;
+  classification: InvestigationClassification;
+  /** Wide layout. */
+  position: NetworkPosition;
+  /** Narrow (single column flow) layout. Falls back to `position` when absent. */
+  positionNarrow?: NetworkPosition;
+  /** Width of the node in the narrow layout, as a fraction of the drawing width. Default 0.3. */
+  widthNarrow?: number;
+  /** The node shows the Scenario Engine's figures for this commodity (view-model text only). */
+  scenarioLink?: 'oil' | 'lng';
+}
+
+export interface NetworkEdge {
+  id: string;
+  from: string;
+  to: string;
+  /** Plain-language "could" or "may" sentence. */
+  mechanism: string;
+  relationship: NetworkRelationship;
+  evidence: InvestigationEvidence;
+  otherFactors: string[];
+}
+
+export interface ConsequenceNetwork {
+  nodes: NetworkNode[];
+  edges: NetworkEdge[];
+}
+
+/** Relationships whose Scenario Engine computes the link: maritime disruption to the transit of a commodity. */
+export const ENGINE_MODELLED_EDGE_IDS: readonly string[] = ['edge-maritime-crude', 'edge-maritime-lng'];
+
+/** Problems with a network's content. An empty list means the content is valid. */
+export function validateNetwork(network: ConsequenceNetwork): string[] {
+  const problems: string[] = [];
+  const nodeIds = new Set<string>();
+  for (const n of network.nodes) {
+    if (nodeIds.has(n.id)) problems.push(`duplicate node id ${n.id}`);
+    nodeIds.add(n.id);
+    if (!(NETWORK_DOMAINS as readonly string[]).includes(n.domain)) problems.push(`${n.id}: unknown domain ${String(n.domain)}`);
+    if (!(INVESTIGATION_CLASSIFICATIONS as readonly string[]).includes(n.classification)) {
+      problems.push(`${n.id}: unknown classification ${String(n.classification)}`);
+    }
+    problems.push(...evidenceProblems(n.id, n.evidence));
+    if (n.classification === 'Verified historical data' && n.evidence.status !== 'verified') {
+      problems.push(`${n.id}: "Verified historical data" needs verified evidence`);
+    }
+    for (const p of [n.position, n.positionNarrow]) {
+      if (p !== undefined && !(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1)) problems.push(`${n.id}: position outside 0..1`);
+    }
+  }
+  const edgeIds = new Set<string>();
+  for (const e of network.edges) {
+    if (edgeIds.has(e.id) || nodeIds.has(e.id)) problems.push(`duplicate id ${e.id}`);
+    edgeIds.add(e.id);
+    if (!nodeIds.has(e.from)) problems.push(`${e.id}: unknown node ${e.from}`);
+    if (!nodeIds.has(e.to)) problems.push(`${e.id}: unknown node ${e.to}`);
+    if (e.from === e.to) problems.push(`${e.id}: connects a node to itself`);
+    if (!(NETWORK_RELATIONSHIPS as readonly string[]).includes(e.relationship)) {
+      problems.push(`${e.id}: unknown relationship ${String(e.relationship)}`);
+    }
+    problems.push(...evidenceProblems(e.id, e.evidence));
+    if (e.relationship === 'observed' && e.evidence.status !== 'verified') {
+      problems.push(`${e.id}: an observed relationship needs verified evidence`);
+    }
+    if (e.relationship === 'modelled' && !ENGINE_MODELLED_EDGE_IDS.includes(e.id)) {
+      problems.push(`${e.id}: only relationships the Scenario Engine computes may be modelled`);
+    }
+  }
+  return problems;
+}
+
+function evidenceProblems(id: string, evidence: InvestigationEvidence): string[] {
+  const out: string[] = [];
+  if (evidence.status === 'verified' && evidence.sourceRecordIds.length === 0) {
+    out.push(`${id}: verified evidence needs at least one source record id`);
+  }
+  if (evidence.status === 'pending' && evidence.sourceRecordIds.length > 0) {
+    out.push(`${id}: pending evidence must not list source record ids`);
+  }
+  return out;
+}
+
+/** Edges that start or end at a node, in data order. */
+export function incidentEdges(network: ConsequenceNetwork, nodeId: string): NetworkEdge[] {
+  return network.edges.filter((e) => e.from === nodeId || e.to === nodeId);
 }
 
 export interface Investigation {
@@ -88,6 +199,8 @@ export interface Investigation {
   /** The region the case study concerns, and where the existing map shows it. */
   region: { name: string; mapPath: string };
   sections: InvestigationSectionData[];
+  /** Drawn where a section has the `consequence-network` widget. */
+  network?: ConsequenceNetwork;
 }
 
 /** Every item of an investigation, in page order (items first, then group items). */

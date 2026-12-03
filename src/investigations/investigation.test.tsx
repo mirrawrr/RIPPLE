@@ -20,6 +20,8 @@ import {
 } from '../config/constants';
 import { ModeProvider } from '../state/ModeProvider';
 import { ScenarioProvider } from '../state/ScenarioProvider';
+import { HORMUZ_NETWORK } from './hormuzNetwork';
+import * as NETWORK_TEXT from './networkText';
 import {
   CLASSIFICATION_LEGEND,
   EIA_CHOKEPOINTS_URL,
@@ -67,9 +69,21 @@ const SECTION_HEADINGS = [
   'Why does this location matter?',
   'What are the possible political and strategic explanations?',
   'Which economic systems could be affected?',
+  'How could the effects spread?',
   'What is known, uncertain or disputed?',
   'Explore the scenario',
 ];
+
+const NETWORK_FOR_LINT = HORMUZ_NETWORK;
+/** Every visible string of a consequence network: node and edge copy and the shared network text. */
+function networkStrings(network: typeof HORMUZ_NETWORK): string[] {
+  const shared = Object.values(NETWORK_TEXT).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v as Record<string, string>)));
+  return [
+    ...shared,
+    ...network.nodes.flatMap((n) => [n.label, n.summary, n.whyItMatters, ...n.otherFactors]),
+    ...network.edges.flatMap((e) => [e.mechanism, ...e.otherFactors]),
+  ];
+}
 
 /** Every string a reader sees that comes from content (not from scenario state). */
 function contentStrings(inv: Investigation): string[] {
@@ -78,6 +92,7 @@ function contentStrings(inv: Investigation): string[] {
     out.push(s.heading);
     if (s.lead) out.push(s.lead);
     if (s.upcoming) out.push(s.upcoming.title, s.upcoming.text);
+    if (s.widget === 'consequence-network') out.push(...networkStrings(NETWORK_FOR_LINT));
     for (const l of s.links ?? []) out.push(l.label, l.description);
     for (const i of [...s.items, ...(s.groups ?? []).flatMap((g) => g.items)]) {
       out.push(i.text);
@@ -241,10 +256,11 @@ describe('investigation page (/investigations/hormuz)', () => {
     expect(text).toContain('does not claim that any disruption is happening now');
   });
 
-  it('labels the consequence network as coming next and draws no network', () => {
-    expect(page).toContain('data-upcoming="true"');
-    expect(page).toContain('Consequence network: coming next');
-    expect(page).not.toMatch(/<svg|role="(tree|graph)"|data-node/);
+  it('draws the consequence network in its own section and no longer shows the placeholder (Task 23.3)', () => {
+    expect(page).not.toContain('data-upcoming');
+    expect(page).not.toContain('coming next');
+    expect(page).toContain('data-network="true"');
+    expect(page).toContain('data-section="network"');
   });
 
   it('shows no number except the scenario summary, and no demo value in Historical mode', () => {

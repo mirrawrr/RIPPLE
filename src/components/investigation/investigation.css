@@ -229,3 +229,453 @@
 .investigation-back {
   margin-block: 2rem 1rem;
 }
+
+/* ---------- Consequence network (Task 23.3) ----------
+   Earth = maritime and trade, Economic = energy, economy, finance and exposure, Signal blue = selection and
+   actions, Alert = missing evidence. Orbital is not used. Relationship type is never colour alone: it is also
+   line style (solid, dashed, dotted) and written text. Dimming never lowers text contrast: dimmed nodes drop
+   their fill and use muted text; only the decorative edge lines fade. No animation. */
+.investigation {
+  max-width: var(--content-max-width);
+}
+
+/* Everything except the network keeps the readable column of Task 23.2. */
+.investigation > :not([data-section='network']) {
+  max-width: 58rem;
+}
+
+.investigation-section[data-section='network'] .section-lead {
+  max-width: 70ch;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--color-economic);
+  background: var(--color-bg);
+}
+
+.consequence-network {
+  container-type: inline-size;
+  margin-top: 1rem;
+}
+
+.network-empty {
+  max-width: 70ch;
+  padding: 1rem;
+  border: 1px dashed var(--color-border);
+}
+
+.network-legend {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.network-legend h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.network-legend .legend-subheading {
+  margin: 0.75rem 0 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.network-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.network-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.legend-line {
+  flex: 0 0 48px;
+}
+
+.legend-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.legend-swatch {
+  flex: 0 0 28px;
+  height: 14px;
+  border: 3px solid var(--color-economic);
+  border-radius: 4px;
+}
+
+.legend-swatch[data-group='earth'] {
+  border-color: var(--color-earth);
+}
+
+.network-hint {
+  max-width: 70ch;
+  margin: 0 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.network-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@container (min-width: 62rem) {
+  .network-layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+.network-stage {
+  min-width: 0;
+}
+
+.network-canvas {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.network-canvas[data-layout='narrow'] {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.network-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.network-edge-line {
+  fill: none;
+  stroke: var(--color-interactive);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.network-edge-arrow {
+  fill: var(--color-interactive);
+  stroke: none;
+}
+
+.network-edge-line[data-relationship='modelled'] {
+  stroke: var(--color-economic);
+  stroke-dasharray: none;
+  stroke-width: 2.5;
+}
+
+.network-edge-arrow[data-relationship='modelled'] {
+  fill: var(--color-economic);
+}
+
+.network-edge-line[data-relationship='not-yet-established'] {
+  stroke: var(--color-alert);
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.network-edge-arrow[data-relationship='not-yet-established'] {
+  fill: var(--color-alert);
+}
+
+.network-edge-line[data-relationship='observed'] {
+  stroke: var(--color-earth);
+  stroke-dasharray: none;
+  stroke-width: 4;
+}
+
+.network-edge-arrow[data-relationship='observed'] {
+  fill: var(--color-earth);
+}
+
+.network-edge[data-highlighted='true'] .network-edge-line {
+  stroke-width: 5;
+}
+
+.network-edge[data-dimmed='true'] {
+  opacity: 0.2;
+}
+
+.network-edge-hit {
+  stroke: transparent;
+  stroke-width: 18;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.network-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 6px;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-economic);
+  border-radius: 10px;
+  font: inherit;
+  font-size: clamp(0.75rem, 1.55cqw, 0.9375rem);
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.network-canvas[data-layout='narrow'] .network-node {
+  font-size: 0.8125rem;
+  padding: 1px 4px;
+}
+
+.network-node[data-group='earth'] {
+  border-color: var(--color-earth);
+}
+
+/* Evidence pending: dashed border and the written "Pending" tag. */
+.network-node[data-evidence='pending'] {
+  border-style: dashed;
+}
+
+.network-node-label {
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.network-node-tag {
+  font-size: 0.75rem;
+  color: var(--color-alert);
+}
+
+/* Generated text: a visual marker only (the accessible name already says "evidence pending"). */
+.network-node-tag::before {
+  content: attr(data-tag);
+}
+
+.network-node:hover {
+  background: var(--color-surface);
+}
+
+.network-node[data-related='true'] {
+  background: var(--color-surface);
+}
+
+/* Selected: thicker Signal blue border and a halo (shape as well as colour). */
+.network-node[data-selected='true'] {
+  border-color: var(--color-interactive);
+  border-width: 4px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-interactive);
+}
+
+.network-node[data-dimmed='true'] {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.network-node[data-dimmed='true'] .network-node-tag {
+  color: var(--color-text-muted);
+}
+
+.network-node:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+  z-index: 2;
+}
+
+.network-detail {
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-interactive);
+}
+
+.network-detail > h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.network-detail h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.network-detail p {
+  margin: 0.25rem 0;
+}
+
+.network-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.network-area {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.network-factors,
+.network-relationships {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.network-relationships {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.network-relationship {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+}
+
+.network-relationship-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
+.relationship-badge {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border: 2px solid var(--color-interactive);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.relationship-badge[data-relationship='modelled'] {
+  border-style: solid;
+  border-color: var(--color-economic);
+}
+
+.relationship-badge[data-relationship='hypothetical'] {
+  border-style: dashed;
+}
+
+.relationship-badge[data-relationship='not-yet-established'] {
+  border-style: dotted;
+  border-color: var(--color-alert);
+}
+
+.relationship-badge[data-relationship='observed'] {
+  border-color: var(--color-earth);
+  border-width: 3px;
+}
+
+.network-button {
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  color: var(--color-interactive);
+  border: 1px solid var(--color-interactive);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.network-button:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.network-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.network-edge-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.network-scenario {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--color-economic);
+}
+
+.network-scenario h4 {
+  margin-top: 0.25rem;
+}
+
+.network-scenario-figures {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.network-scenario-links {
+  margin-top: 0.75rem;
+}
+
+.network-text-list {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.network-text-list summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 24px;
+}
+
+.network-text-list h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.network-text-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (pointer: coarse) {
+  .network-button {
+    min-height: 44px;
+  }
+
+  .network-text-list summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}

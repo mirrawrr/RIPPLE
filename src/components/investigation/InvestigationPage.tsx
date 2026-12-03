@@ -9,6 +9,7 @@ import { useMode } from '../../state/ModeProvider';
 import { useScenario } from '../../state/ScenarioProvider';
 import { CallToActionLink } from '../CallToActionLink';
 import { EvidenceOpenButton } from '../evidence';
+import { ConsequenceNetworkView } from './ConsequenceNetwork';
 import { InvestigationSection } from './InvestigationSection';
 import './investigation.css';
 
@@ -47,7 +48,13 @@ export function InvestigationPage({ investigation }: { investigation: Investigat
         <InvestigationSection
           key={section.id}
           section={section}
-          widget={section.widget === 'scenario-summary' ? <ScenarioSummary /> : undefined}
+              widget={
+            section.widget === 'scenario-summary' ? (
+              <ScenarioSummary />
+            ) : section.widget === 'consequence-network' ? (
+              <ConsequenceNetworkView network={investigation.network} />
+            ) : undefined
+          }
         />
       ))}
       <p className="investigation-back">

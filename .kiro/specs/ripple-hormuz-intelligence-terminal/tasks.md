@@ -733,7 +733,7 @@ Rules that apply to every task:
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.8_
     - _Design: Investigation experience (Requirement 23)_
 
-  - [ ] 23.3 Implement the consequence network
+  - [x] 23.3 Implement the consequence network
     - Clickable, keyboard-accessible nodes and edges for possible transmission mechanisms: maritime disruption, oil and LNG transit exposure, shipping, freight and energy supply, potential downstream economic pressures, country and industry exposure, and financial-market questions including gold. Each carries a classification (observed / modelled / hypothetical / not yet established), an explanation, an evidence status, assumptions and other factors. No invented figures, correlations or prices. Gold is explicitly not tied to oil.
     - Prerequisites: 10.1.
     - _Requirements: 23.5, 23.6, 23.7, 23.8_

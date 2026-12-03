@@ -17,6 +17,7 @@ const SECTIONS = [
   'Why does this location matter?',
   'What are the possible political and strategic explanations?',
   'Which economic systems could be affected?',
+  'How could the effects spread?',
   'What is known, uncertain or disputed?',
   'Explore the scenario',
 ];
@@ -129,6 +130,11 @@ test.describe('investigation page', () => {
     const sections = main(page).locator('.investigation-section');
     await expect(sections).toHaveCount(SECTIONS.length);
     for (let i = 0; i < SECTIONS.length; i++) {
+      if (SECTIONS[i] === 'How could the effects spread?') {
+        // The network has no statements; it states the pending status once for the whole network (Task 23.3).
+        await expect(sections.nth(i).locator('[data-evidence-scope="network"]')).toHaveCount(1);
+        continue;
+      }
       await expect(sections.nth(i).locator('[data-evidence-scope="section"]')).toHaveText(SECTION_PENDING);
     }
     await expect(main(page).locator('.classified-statement .evidence-pending')).toHaveCount(0);
@@ -161,13 +167,13 @@ test.describe('investigation page', () => {
     await expect(liveRegion(page)).toHaveCount(1);
   });
 
-  test('states the hypothetical framing, the gold caveat and the upcoming network placeholder', async ({ page }) => {
+  test('states the hypothetical framing and the gold caveat, and the network replaces the placeholder', async ({ page }) => {
     await page.goto(INVESTIGATION);
     await expect(main(page)).toContainText('does not claim that any disruption is happening now');
     await expect(main(page)).toContainText('no automatic relationship with oil');
-    const upcoming = main(page).locator('[data-upcoming="true"]');
-    await expect(upcoming).toContainText('Consequence network: coming next');
-    await expect(upcoming.locator('svg, canvas, [role="tree"], button')).toHaveCount(0);
+    await expect(main(page).locator('[data-upcoming="true"]')).toHaveCount(0);
+    await expect(main(page)).not.toContainText('coming next');
+    await expect(main(page).locator('[data-network="true"]')).toHaveCount(1);
     expect(await main(page).innerText()).not.toMatch(/[$\u20AC\u00A3]|\bloss\b|shortfall/i);
   });
 

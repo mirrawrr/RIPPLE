@@ -9,6 +9,8 @@
  */
 import { SOURCE_UNAVAILABLE_TEXT } from '../config/constants';
 import type { ActiveScenario } from '../engine/types';
+import { HORMUZ_NETWORK } from './hormuzNetwork';
+import { NETWORK_HEADING, NETWORK_LEAD } from './networkText';
 import type { Investigation, InvestigationEvidence, InvestigationItem, InvestigationClassification } from './types';
 
 /** Route of the case-study page, under the same shell as the four Views. */
@@ -87,6 +89,7 @@ export const HORMUZ_INVESTIGATION: Investigation = {
   summary:
     'This page follows one hypothetical event from geography to economic questions. Every statement carries a label, and nothing is presented as established unless a verified source supports it.',
   region: { name: 'Strait of Hormuz', mapPath: '/explore' },
+  network: HORMUZ_NETWORK,
   sections: [
     {
       id: 'event',
@@ -185,10 +188,14 @@ export const HORMUZ_INVESTIGATION: Investigation = {
           'Financial markets, including gold: this is an open question. Gold depends on monetary policy, real yields, currencies and risk preferences, and it has no automatic relationship with oil.',
         ),
       ],
-      upcoming: {
-        title: 'Consequence network: coming next',
-        text: 'An interactive network of possible transmission mechanisms is not available yet. It arrives in the next step of this investigation. Nothing is drawn here until it can be shown with its evidence status.',
-      },
+    },
+    {
+      id: 'network',
+      heading: NETWORK_HEADING,
+      accent: 'economic',
+      lead: NETWORK_LEAD,
+      items: [],
+      widget: 'consequence-network',
     },
     {
       id: 'known',
